@@ -12,6 +12,7 @@ import {
 import { buildContextSlug, dedupePrefix } from '@/shared/slug';
 import { buildArtifactFiles } from '@/shared/artifact-file';
 import { t } from '@/shared/i18n';
+import { budgetWarning } from '@/shared/budget-warning';
 import type {
   CapturedContext,
   OffscreenAppendResult,
@@ -116,9 +117,9 @@ chrome.runtime.onMessage.addListener((message: RuntimeMessage, _sender, sendResp
           staged.tabId,
           staged.routeId
         );
-        await notifyDelivery(outcome);
+        const warning = await notifyDelivery(outcome, staged.options);
         await removeStagedCapture(message.stageId);
-        sendResponse({ ok: true });
+        sendResponse({ ok: true, ...(warning ? { warning } : {}) });
       } catch (err) {
         const errMsg = err instanceof Error ? err.message : String(err);
         await notify(errMsg, 'error');
@@ -187,6 +188,7 @@ async function requestCapture(
         options: {
           claudeAiArtifactsOnly: options.claudeAiArtifactsOnly,
           claudeAiMaxMessages: options.claudeAiMaxMessages,
+          preferMarkdownSource: options.preferMarkdownSource,
         },
       }
     );
@@ -224,9 +226,13 @@ async function requestCapture(
       tabId,
       explicitRouteId
     );
-    await notifyDelivery(outcome);
+    const warning = await notifyDelivery(outcome, options);
 
-    return { type: 'CAPTURE_RESULT', payload: response.payload };
+    return {
+      type: 'CAPTURE_RESULT',
+      payload: response.payload,
+      ...(warning ? { warning } : {}),
+    };
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     await notify(message, 'error');
@@ -266,6 +272,8 @@ function renderFinalMarkdown(ctx: CapturedContext, options: UserOptions): string
  *  user sees a warning instead of an unqualified success. */
 interface DeliveryOutcome {
   partialFailures?: { fileName: string; reason: string }[];
+  /** v1.7.0+: post-append size of each written context file. */
+  sizes?: { fileName: string; tokens: number }[];
 }
 
 /** Send the rendered Markdown to the configured destination(s). */
@@ -298,7 +306,10 @@ async function deliver(
  * hide that the other files silently went stale. Surface the lapsed file names
  * with an error-level badge so the user knows to re-link them.
  */
-async function notifyDelivery(outcome: DeliveryOutcome): Promise<void> {
+async function notifyDelivery(
+  outcome: DeliveryOutcome,
+  options: UserOptions
+): Promise<string | undefined> {
   // Reaching notifyDelivery means deliver() resolved without throwing — i.e. a
   // capture genuinely landed (or partially landed). Record it so the onboarding
   // "Try a capture" step auto-checks, regardless of output mode. No-op after the
@@ -311,9 +322,17 @@ async function notifyDelivery(outcome: DeliveryOutcome): Promise<void> {
       `Captured, but not written to: ${names} (permission lapsed — re-link in options)`,
       'error'
     );
-    return;
+    return undefined;
+  }
+  // v1.7.0+: the write landed, but a context file has outgrown its budget.
+  // Not an error — tell the user (popup / preview) and flag the badge.
+  const warning = budgetWarning(outcome.sizes ?? [], options.contextFileTokenBudget);
+  if (warning) {
+    await notify(warning, 'warning');
+    return warning;
   }
   await notify('Captured ✓', 'success');
+  return undefined;
 }
 
 /**
@@ -389,9 +408,10 @@ async function appendToClaudeMd(
     const detail = result?.message ?? 'Unknown error';
     throw new Error(`${reason}: ${detail}`);
   }
-  return result.partialFailures?.length
-    ? { partialFailures: result.partialFailures }
-    : {};
+  return {
+    ...(result.partialFailures?.length ? { partialFailures: result.partialFailures } : {}),
+    ...(result.sizes?.length ? { sizes: result.sizes } : {}),
+  };
 }
 
 /**
@@ -538,12 +558,15 @@ async function getActiveTab(): Promise<chrome.tabs.Tab | undefined> {
   return tab;
 }
 
-async function notify(message: string, level: 'success' | 'error'): Promise<void> {
+async function notify(
+  message: string,
+  level: 'success' | 'warning' | 'error'
+): Promise<void> {
   // Simple badge feedback. Notifications API would require an extra permission.
   const text = level === 'success' ? '✓' : '!';
   await chrome.action.setBadgeText({ text });
   await chrome.action.setBadgeBackgroundColor({
-    color: level === 'success' ? '#22c55e' : '#ef4444',
+    color: level === 'success' ? '#22c55e' : level === 'warning' ? '#f59e0b' : '#ef4444',
   });
   setTimeout(() => {
     void chrome.action.setBadgeText({ text: '' });
@@ -552,6 +575,8 @@ async function notify(message: string, level: 'success' | 'error'): Promise<void
   // Log for debugging.
   if (level === 'error') {
     console.error('[CCC]', message);
+  } else if (level === 'warning') {
+    console.warn('[CCC]', message);
   } else {
     console.info('[CCC]', message);
   }

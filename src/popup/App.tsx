@@ -47,6 +47,8 @@ type Status = 'idle' | 'capturing' | 'success' | 'preview-pending' | 'error';
 export default function App() {
   const [status, setStatus] = useState<Status>('idle');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  // v1.7.0+: non-fatal notice after a successful capture (context file over budget).
+  const [warningMessage, setWarningMessage] = useState<string | null>(null);
   const [buffer, setBuffer] = useState<BufferEntry[]>([]);
   const [options, setOptions] = useState<UserOptions | null>(null);
   const [routes, setRoutes] = useState<ClaudeMdRoute[]>([]);
@@ -111,6 +113,7 @@ export default function App() {
   async function dispatch(type: 'CAPTURE_PAGE' | 'CAPTURE_SELECTION') {
     setStatus('capturing');
     setErrorMessage(null);
+    setWarningMessage(null);
     try {
       // Only send the override when it's active AND meaningful for this capture
       // (claude-md mode with a chosen route). Otherwise the SW auto-resolves.
@@ -131,7 +134,12 @@ export default function App() {
       } else {
         setStatus('success');
         await refreshBuffer();
-        setTimeout(() => setStatus('idle'), 1500);
+        if (response.type === 'CAPTURE_RESULT' && response.warning) {
+          // Keep the warning visible; the user dismisses it by closing the popup.
+          setWarningMessage(response.warning);
+        } else {
+          setTimeout(() => setStatus('idle'), 1500);
+        }
       }
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
@@ -294,6 +302,11 @@ export default function App() {
         <p className="mt-3 rounded bg-sky-50 px-2 py-1 text-xs text-sky-700">
           {t('previewWindowOpened')}
         </p>
+      )}
+      {warningMessage && (
+        <div className="mb-3 rounded bg-amber-50 px-3 py-2 text-xs text-amber-800">
+          {warningMessage}
+        </div>
       )}
       {status === 'error' && errorMessage && (
         <div className="mt-3 rounded bg-rose-50 px-2 py-1 text-xs text-rose-700">

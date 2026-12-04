@@ -98,7 +98,7 @@
   "routesTitle": { "message": "コンテキストファイルのルート" },
   "addRoute": { "message": "+ ルートを追加" },
   "routesHelp": {
-    "message": "各キャプチャは、URL パターンが最初にマッチしたルートに追記されます。マッチしない URL を受け取るには、ルートを default（空パターン）に設定してください。ワイルドカードには * を使います（例: github.com/anthropic/*）。1 つのルートは複数のファイルに書き込めます。AI エージェントが読むファイル（Claude Code なら CLAUDE.md、Cursor なら .cursorrules や .cursor/rules/*.mdc、Windsurf なら .windsurfrules など）を選び、「+ 別のファイルをリンク」で追加できます。"
+    "message": "各キャプチャは、URL パターンが最初にマッチしたルートに追記されます。マッチしない URL を受け取るには、ルートを default（空パターン）に設定してください。ワイルドカードには * を使います（例: github.com/anthropic/*）。1 つのルートは複数のファイルに書き込めます。AI エージェントが読むファイル（Claude Code なら CLAUDE.md、Codex など AGENTS.md 対応エージェントなら AGENTS.md、Cursor なら .cursorrules や .cursor/rules/*.mdc、Windsurf なら .windsurfrules など）を選び、「+ 別のファイルをリンク」で追加できます。"
   },
   "routesEmpty": {
     "message": "まだルートがリンクされていません。「リンクした CLAUDE.md ファイルに追記」モードのキャプチャは、少なくとも 1 つ追加するまで失敗します。"
@@ -110,7 +110,7 @@
   "patternDefault": { "message": "（デフォルト）" },
   "unlink": { "message": "リンク解除" },
   "unlinkTitle": { "message": "このルートからこのファイルへの書き込みを停止" },
-  "linkAnotherFile": { "message": "+ 別のファイルをリンク（例: .cursorrules、.windsurfrules）" },
+  "linkAnotherFile": { "message": "+ 既存のファイルをリンク（CLAUDE.md、AGENTS.md、.cursorrules など）" },
   "regrant": { "message": "再許可" },
   "editPattern": { "message": "パターンを編集" },
 
@@ -206,5 +206,22 @@
   "previewVsOriginal": { "message": "（元との差）" },
   "previewEditableLabel": { "message": "書き込む Markdown（編集可能）" },
   "previewSkipFuture": { "message": "今後のキャプチャはプレビューをスキップ（設定で再有効化できます）" },
-  "previewConfirmWrite": { "message": "確定して書き込む" }
+  "previewConfirmWrite": { "message": "確定して書き込む" },
+
+  "budgetWarnAfterWrite": {"message": "キャプチャしました。ただし $FILES$ がトークン予算（約 $BUDGET$）を超えています。このファイルはエージェントが毎セッション読み込むため、内容を削るか、参考資料は MCP ストアモードで保存することをおすすめします。", "placeholders": {"files": {"content": "$1", "example": "CLAUDE.md (~9.2k)"}, "budget": {"content": "$2", "example": "8k"}}},
+  "optPreferMarkdownSource": {"message": "サイト自身の Markdown 版を優先（llms.txt / .md）"},
+  "optPreferMarkdownSourceDesc": {"message": "専用パーサーのないページでは、サイトが AI 向けに公開しているクリーンな Markdown 版（text/markdown の alternate リンク、<ページ>.md、/llms.txt の掲載）をまず探し、見つかればそのまま取り込みます。なければ従来どおり Readability で抽出します。"},
+  "contextBudgetLabel": {"message": "コンテキストファイルのトークン予算（0 = 無効）"},
+  "contextBudgetDesc": {"message": "コンテキストファイルはエージェントの毎セッションに読み込まれます。この値を超えると、ルート一覧・プレビュー・キャプチャ後に警告を表示します。"},
+  "addRouteNewFile": {"message": "+ 新規ファイルを作成"},
+  "newFilePresetLabel": {"message": "新規ファイル:"},
+  "createAnotherFile": {"message": "+ 新しいファイルを作成（AGENTS.md、Cursor ルールなど）"},
+  "newFilePlacementHint": {"message": "ヒント: $AGENTS$ に読み込ませるには、$FILE$ をプロジェクトの $DIR$ フォルダに保存してください。", "placeholders": {"file": {"content": "$1", "example": "captured-context.mdc"}, "dir": {"content": "$2", "example": ".cursor/rules/"}, "agents": {"content": "$3", "example": "Cursor"}}},
+  "errNoSavePicker": {"message": "お使いのブラウザでは拡張機能からファイルを作成できません（showSaveFilePicker 非対応）。ファイルを手動で作成してから「+ ルートを追加」を使ってください。"},
+  "fileTokens": {"message": "約 $TOKENS$ トークン", "placeholders": {"tokens": {"content": "$1", "example": "2.4k"}}},
+  "badgeOverBudget": {"message": "予算超過"},
+  "badgeNearBudget": {"message": "予算間近"},
+  "previewTargetSize": {"message": "$FILE$: 約 $BEFORE$ → 約 $AFTER$ トークン", "placeholders": {"file": {"content": "$1", "example": "CLAUDE.md"}, "before": {"content": "$2", "example": "6.1k"}, "after": {"content": "$3", "example": "7.4k"}}},
+  "previewOverBudget": {"message": "この書き込みでコンテキストファイルがトークン予算（約 $BUDGET$）を超えます。エージェントが毎セッション読み込むため、キャプチャを削るか、参考資料は MCP ストアモードで保存することをおすすめします。", "placeholders": {"budget": {"content": "$1", "example": "8k"}}},
+  "confirmCreateNewFile": {"message": "新しいファイルを作成します（推奨名: $NAME$）。既存のファイルを選ぶと、ブラウザがそのファイルを空のファイルで置き換えます（内容が消えます）。既存のファイルを使う場合は「+ ルートを追加」/「+ 既存のファイルをリンク」を使ってください。\n\n続けますか？", "placeholders": {"name": {"content": "$1", "example": "AGENTS.md"}}}
 }

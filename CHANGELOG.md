@@ -6,6 +6,13 @@ The project follows [Semantic Versioning](https://semver.org/).
 
 ---
 
+## Unreleased (v1.7.0) — AGENTS.md presets + context-bloat guard + llms.txt Markdown sources
+
+- **New:** Create a new context file from a preset in Options — `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `copilot-instructions.md`, or a Cursor `.cursor/rules/*.mdc` rule (seeded with Cursor's required frontmatter as an agent-requested `alwaysApply: false` rule). Available both for new routes and as an extra file on an existing route. A confirm step warns that choosing an existing file in the save dialog replaces it (the browser truncates it) and points to "Link existing file" instead. The "link existing file" picker now offers agent rule files (`.mdc`, `.cursorrules`, `.windsurfrules`, `.clinerules`) directly.
+- **New:** Context-bloat guard. A per-file token budget (default 8,000; 0 disables). The routes list shows each linked file's estimated tokens with near/over-budget badges, the preview shows before → after sizes for the target files, and a write that leaves a file over budget shows a warning in the popup / preview (amber badge) suggesting MCP-store mode. Token estimate weights CJK text at ~1 char/token so Japanese captures aren't under-counted.
+- **New:** Prefer the site's own Markdown. On pages that fall through to the generic parser, look for a Markdown twin first — `<link rel="alternate" type="text/markdown">`, then the llms.txt `<page>.md` / `index.html.md` convention, then the site's `/llms.txt` index — and capture it verbatim (new parser name `markdown-source`). Same-origin only; pages selected by a query string or a hash route (`#/…`) are skipped; HTML catch-all responses are rejected; line endings are normalized to LF; each request has a 1.5 s timeout within a 3 s overall deadline; falls back to Readability. Toggle: "Prefer the site's own Markdown" (on by default).
+- Permissions unchanged — the new fetches are same-origin requests from the content script under the existing host permission. Manifest remains `activeTab`, `clipboardWrite`, `storage`, `contextMenus`, `offscreen`.
+
 ## v1.6.0 — Dev.to + Hashnode + Hatena parsers + per-capture route override
 
 - **New:** Dev.to + Hashnode article parser. Captures a dev.to or Hashnode blog article, anchored on the page's schema.org `Article` JSON-LD with a DOM fallback for title, author, and body.

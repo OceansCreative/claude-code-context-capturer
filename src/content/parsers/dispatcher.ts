@@ -21,6 +21,7 @@ import {
   canHandleHatenaBookmark,
   parseHatenaBookmark,
 } from './hatena';
+import { parseMarkdownSource } from './markdown-source';
 import { parseGenericPage } from './generic';
 import type { CaptureOptions, CapturedContext } from '@/shared/types';
 
@@ -79,5 +80,12 @@ export async function dispatchPageParser(
   // Hashnode blogs on custom domains all fall through to generic.
   if (canHandleHashnode()) return parseHashnode();
   if (canHandleMdn()) return parseMdn();
+  // v1.7.0+: before Readability, prefer a clean Markdown twin the site
+  // publishes for LLMs (llms.txt `.md` convention / text/markdown alternate).
+  // Site-specific parsers above keep priority — they know their page better.
+  if (options.preferMarkdownSource !== false) {
+    const fromSource = await parseMarkdownSource();
+    if (fromSource) return fromSource;
+  }
   return parseGenericPage();
 }

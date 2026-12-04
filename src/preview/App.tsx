@@ -4,13 +4,20 @@ import { listRoutes } from '@/shared/handle-store';
 import { resolveTargetRoute } from '@/shared/route-matcher';
 import type { RuntimeMessage, StagedCapture } from '@/shared/types';
 import { t } from '@/shared/i18n';
+import { assessBudget, estimateTokens, formatTokens } from '@/shared/context-budget';
 
 type LoadState =
   | { kind: 'loading' }
   | { kind: 'ready'; staged: StagedCapture; edited: string }
   | { kind: 'missing' }
   | { kind: 'submitting' }
-  | { kind: 'done'; ok: boolean; message?: string };
+  | { kind: 'done'; ok: boolean; message?: string; warning?: string };
+
+/** v1.7.0+: current size of each file the capture is about to be appended to. */
+interface TargetFileSize {
+  name: string;
+  tokens: number;
+}
 
 function getStageIdFromUrl(): string | null {
   const params = new URLSearchParams(window.location.search);
@@ -41,6 +48,7 @@ export default function App() {
   const [state, setState] = useState<LoadState>({ kind: 'loading' });
   const [skipFuture, setSkipFuture] = useState(false);
   const [routeLabel, setRouteLabel] = useState<string | null>(null);
+  const [targetSizes, setTargetSizes] = useState<TargetFileSize[]>([]);
 
   useEffect(() => {
     const id = getStageIdFromUrl();
@@ -61,6 +69,7 @@ export default function App() {
           .then((routes) => {
             const target = resolveTargetRoute(staged.routeId, staged.payload.url, routes);
             setRouteLabel(target?.label ?? null);
+            if (target) void loadTargetSizes(target.handles).then(setTargetSizes);
           })
           .catch(() => setRouteLabel(null));
       }
@@ -78,11 +87,12 @@ export default function App() {
     };
     try {
       const reply = (await chrome.runtime.sendMessage(message)) as
-        | { ok: true }
+        | { ok: true; warning?: string }
         | { ok: false; error: string };
       if (reply.ok) {
-        setState({ kind: 'done', ok: true });
-        setTimeout(() => window.close(), 800);
+        setState({ kind: 'done', ok: true, warning: reply.warning });
+        // Leave a budget warning on screen long enough to be read.
+        setTimeout(() => window.close(), reply.warning ? 6000 : 800);
       } else {
         setState({ kind: 'done', ok: false, message: reply.error });
       }
@@ -147,6 +157,11 @@ export default function App() {
             <h1 className="mb-2 text-xl font-semibold text-emerald-700">
               {t('captured')}
             </h1>
+            {state.warning && (
+              <p className="mb-3 rounded bg-amber-50 px-3 py-2 text-sm text-amber-800">
+                {state.warning}
+              </p>
+            )}
             <p className="text-sm text-slate-600">{t('previewClosing')}</p>
           </>
         ) : (
@@ -175,6 +190,14 @@ export default function App() {
   const byteCount = new Blob([edited]).size;
   const originalChars = staged.finalMarkdown.length;
   const delta = charCount - originalChars;
+  const budget = staged.options.contextFileTokenBudget;
+  const addTokens = estimateTokens(edited);
+  const projected = targetSizes.map((f) => ({
+    ...f,
+    after: f.tokens + addTokens,
+    level: assessBudget(f.tokens + addTokens, budget),
+  }));
+  const anyOver = projected.some((f) => f.level === 'over');
 
   return (
     <div className="flex h-screen flex-col font-sans">
@@ -196,6 +219,34 @@ export default function App() {
                 {describeDestination(staged, routeLabel)}
               </span>
             </p>
+            {projected.length > 0 && (
+              <p className="mt-1 text-xs text-slate-500">
+                {projected.map((f, i) => (
+                  <span
+                    key={`${f.name}-${i}`}
+                    className={
+                      'mr-3 ' +
+                      (f.level === 'over'
+                        ? 'font-medium text-rose-700'
+                        : f.level === 'near'
+                          ? 'text-amber-700'
+                          : '')
+                    }
+                  >
+                    {t('previewTargetSize', [
+                      f.name,
+                      formatTokens(f.tokens),
+                      formatTokens(f.after),
+                    ])}
+                  </span>
+                ))}
+              </p>
+            )}
+            {anyOver && (
+              <p className="mt-2 rounded bg-amber-50 px-2 py-1 text-xs text-amber-800">
+                {t('previewOverBudget', [formatTokens(budget)])}
+              </p>
+            )}
           </div>
           <div className="flex-shrink-0 text-right text-xs text-slate-500">
             <div>
@@ -255,4 +306,19 @@ export default function App() {
       </footer>
     </div>
   );
+}
+
+/** Read the current size of each target file we still have permission for. */
+async function loadTargetSizes(handles: FileSystemFileHandle[]): Promise<TargetFileSize[]> {
+  const out: TargetFileSize[] = [];
+  for (const h of handles) {
+    try {
+      if ((await h.queryPermission({ mode: 'readwrite' })) !== 'granted') continue;
+      const text = await (await h.getFile()).text();
+      out.push({ name: h.name, tokens: estimateTokens(text) });
+    } catch {
+      // Unreadable file — just omit it from the size line.
+    }
+  }
+  return out;
 }

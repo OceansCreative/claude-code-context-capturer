@@ -1,6 +1,7 @@
 import { getRoute, getMcpDir } from '@/shared/handle-store';
 import { buildAppendBlock } from '@/shared/file-appender';
 import { classifyAppendResult } from '@/shared/append-result';
+import { estimateTokens } from '@/shared/context-budget';
 import { slugFileNamesToRemove } from '@/shared/artifact-file';
 import type {
   OffscreenAppendResult,
@@ -74,6 +75,7 @@ async function appendToRoute(
   const block = buildAppendBlock(heading, content);
   const succeeded: string[] = [];
   const partialFailures: { fileName: string; reason: string }[] = [];
+  const sizes: { fileName: string; tokens: number }[] = [];
 
   for (const handle of route.handles) {
     const fileName = handle.name;
@@ -110,13 +112,17 @@ async function appendToRoute(
       await writable.close();
 
       succeeded.push(fileName);
+      sizes.push({ fileName, tokens: estimateTokens(next) });
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       partialFailures.push({ fileName, reason: msg });
     }
   }
 
-  return classifyAppendResult(succeeded, partialFailures);
+  const result = classifyAppendResult(succeeded, partialFailures);
+  // Report post-append sizes so the SW can warn when a context file outgrows
+  // the user's token budget (v1.7.0+).
+  return result.ok && sizes.length > 0 ? { ...result, sizes } : result;
 }
 
 /**

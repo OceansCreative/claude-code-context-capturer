@@ -30,12 +30,89 @@ import {
   type UserOptions,
 } from '@/shared/types';
 import { t } from '@/shared/i18n';
+import {
+  CONTEXT_FILE_PICKER_TYPES,
+  CONTEXT_FILE_PRESETS,
+  getPreset,
+  initialContentFor,
+  savePickerTypesFor,
+  type ContextFilePresetId,
+} from '@/shared/context-file-presets';
+import { assessBudget, estimateTokens, formatTokens } from '@/shared/context-budget';
 
 interface RouteRow extends ClaudeMdRoute {
   /** Aggregate permission: 'granted' iff every handle is granted. */
   permission: PermissionState;
   /** Per-handle perm state for the per-file UI badges. */
-  perHandle: { name: string; permission: PermissionState }[];
+  perHandle: { name: string; permission: PermissionState; tokens?: number }[];
+}
+
+/** Pick an existing agent context file (CLAUDE.md, AGENTS.md, .cursorrules …). */
+async function pickExistingContextFile(): Promise<FileSystemFileHandle | null> {
+  if (!('showOpenFilePicker' in window)) {
+    alert(t('errNoFsaApi'));
+    return null;
+  }
+  try {
+    const [handle] = await window.showOpenFilePicker({
+      types: CONTEXT_FILE_PICKER_TYPES,
+      multiple: false,
+    });
+    return handle;
+  } catch (err) {
+    if (err instanceof DOMException && err.name === 'AbortError') return null;
+    alert(`${t('errCouldNotPickFile')} ${err instanceof Error ? err.message : String(err)}`);
+    return null;
+  }
+}
+
+/**
+ * v1.7.0+: create a NEW context file from a preset (CLAUDE.md, AGENTS.md,
+ * GEMINI.md, Copilot instructions, Cursor `.mdc` rule).
+ *
+ * Caution: Chrome's showSaveFilePicker creates-or-TRUNCATES the chosen file
+ * once the user confirms the OS "Replace?" prompt — before we ever get the
+ * handle. So choosing an existing file here empties it. We warn up front and
+ * steer users with an existing file to "Link existing file" instead. An empty
+ * result gets the preset's seed (e.g. the frontmatter Cursor requires at the
+ * top of an `.mdc` rule).
+ */
+async function createContextFile(
+  presetId: ContextFilePresetId
+): Promise<FileSystemFileHandle | null> {
+  if (!('showSaveFilePicker' in window)) {
+    alert(t('errNoSavePicker'));
+    return null;
+  }
+  const preset = getPreset(presetId);
+  if (!confirm(t('confirmCreateNewFile', [preset.suggestedName]))) return null;
+  let handle: FileSystemFileHandle;
+  try {
+    handle = await window.showSaveFilePicker({
+      suggestedName: preset.suggestedName,
+      types: savePickerTypesFor(preset.suggestedName),
+    });
+  } catch (err) {
+    if (err instanceof DOMException && err.name === 'AbortError') return null;
+    alert(`${t('errCouldNotPickFile')} ${err instanceof Error ? err.message : String(err)}`);
+    return null;
+  }
+  try {
+    const file = await handle.getFile();
+    const seed = initialContentFor(handle.name);
+    if (file.size === 0 && seed) {
+      const writable = await handle.createWritable({ keepExistingData: false });
+      await writable.write(seed);
+      await writable.close();
+    }
+  } catch (err) {
+    alert(`${t('errCouldNotPickFile')} ${err instanceof Error ? err.message : String(err)}`);
+    return null;
+  }
+  if (preset.placementHint) {
+    alert(t('newFilePlacementHint', [handle.name, preset.placementHint, preset.agents]));
+  }
+  return handle;
 }
 
 export default function App() {
@@ -45,6 +122,8 @@ export default function App() {
   const [routes, setRoutes] = useState<RouteRow[]>([]);
   const [mcpDirName, setMcpDirName] = useState<string | null>(null);
   const [mcpDirPermission, setMcpDirPermission] = useState<PermissionState | null>(null);
+  // v1.7.0+: which preset the "Create new file" buttons use.
+  const [newFilePreset, setNewFilePreset] = useState<ContextFilePresetId>('claude');
 
   // First-run onboarding. `onboardingReady` gates the initial render so the
   // checklist never flashes for users who already dismissed it. It's visible
@@ -130,10 +209,19 @@ export default function App() {
     const enriched: RouteRow[] = await Promise.all(
       list.map(async (r) => {
         const perHandle = await Promise.all(
-          r.handles.map(async (h) => ({
-            name: h.name,
-            permission: await h.queryPermission({ mode: 'readwrite' }),
-          }))
+          r.handles.map(async (h) => {
+            const permission = await h.queryPermission({ mode: 'readwrite' });
+            // v1.7.0+: size the file so the list can flag bloated context files.
+            let tokens: number | undefined;
+            if (permission === 'granted') {
+              try {
+                tokens = estimateTokens(await (await h.getFile()).text());
+              } catch {
+                tokens = undefined;
+              }
+            }
+            return { name: h.name, permission, tokens };
+          })
         );
         const allGranted =
           perHandle.length > 0 && perHandle.every((p) => p.permission === 'granted');
@@ -154,24 +242,12 @@ export default function App() {
     setBuffer(await readBuffer());
   }
 
-  async function handleAddRoute() {
-    if (!('showOpenFilePicker' in window)) {
-      alert(t('errNoFsaApi'));
-      return;
-    }
-    let handle: FileSystemFileHandle;
-    try {
-      [handle] = await window.showOpenFilePicker({
-        types: [
-          { description: t('filePickerMarkdownDesc'), accept: { 'text/markdown': ['.md', '.markdown'] } },
-        ],
-        multiple: false,
-      });
-    } catch (err) {
-      if (err instanceof DOMException && err.name === 'AbortError') return;
-      alert(`${t('errCouldNotPickFile')} ${err instanceof Error ? err.message : String(err)}`);
-      return;
-    }
+  async function handleAddRoute(source: 'existing' | 'new' = 'existing') {
+    const handle =
+      source === 'new'
+        ? await createContextFile(newFilePreset)
+        : await pickExistingContextFile();
+    if (!handle) return;
 
     const perm = await handle.requestPermission({ mode: 'readwrite' });
     if (perm !== 'granted') {
@@ -209,27 +285,18 @@ export default function App() {
   }
 
   /** v0.9.0+: append another target file to an existing route. */
-  async function handleAddHandleToRoute(routeId: string) {
-    if (!('showOpenFilePicker' in window)) {
-      alert(t('errNoFsaApi'));
-      return;
-    }
+  async function handleAddHandleToRoute(
+    routeId: string,
+    source: 'existing' | 'new' = 'existing'
+  ) {
     const r = routes.find((x) => x.id === routeId);
     if (!r) return;
 
-    let handle: FileSystemFileHandle;
-    try {
-      [handle] = await window.showOpenFilePicker({
-        types: [
-          { description: t('filePickerMarkdownDesc'), accept: { 'text/markdown': ['.md', '.markdown'] } },
-        ],
-        multiple: false,
-      });
-    } catch (err) {
-      if (err instanceof DOMException && err.name === 'AbortError') return;
-      alert(`${t('errCouldNotPickFile')} ${err instanceof Error ? err.message : String(err)}`);
-      return;
-    }
+    const handle =
+      source === 'new'
+        ? await createContextFile(newFilePreset)
+        : await pickExistingContextFile();
+    if (!handle) return;
     const perm = await handle.requestPermission({ mode: 'readwrite' });
     if (perm !== 'granted') {
       alert(t('errWritePermNotGranted'));
@@ -411,6 +478,30 @@ export default function App() {
           onChange={(v) => setOptions({ ...options, previewBeforeWrite: v })}
         />
 
+        <Toggle
+          label={t('optPreferMarkdownSource')}
+          description={t('optPreferMarkdownSourceDesc')}
+          checked={options.preferMarkdownSource}
+          onChange={(v) => setOptions({ ...options, preferMarkdownSource: v })}
+        />
+
+        <Field label={t('contextBudgetLabel')}>
+          <input
+            type="number"
+            min={0}
+            step={500}
+            value={options.contextFileTokenBudget}
+            onChange={(e) =>
+              setOptions({
+                ...options,
+                contextFileTokenBudget: Math.max(0, Number(e.target.value)),
+              })
+            }
+            className="w-full rounded border border-slate-300 px-3 py-2 text-sm"
+          />
+          <p className="mt-1 text-xs text-slate-500">{t('contextBudgetDesc')}</p>
+        </Field>
+
         <Field label={t('maxBodyLengthLabel')}>
           <input
             type="number"
@@ -499,15 +590,39 @@ export default function App() {
           <h2 className="text-lg font-semibold">
             {t('routesTitle')} ({routes.length})
           </h2>
-          <button
-            type="button"
-            onClick={() => void handleAddRoute()}
-            className="rounded bg-slate-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-700"
-          >
-            {t('addRoute')}
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => void handleAddRoute('existing')}
+              className="rounded bg-slate-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-700"
+            >
+              {t('addRoute')}
+            </button>
+            <button
+              type="button"
+              onClick={() => void handleAddRoute('new')}
+              className="rounded border border-slate-300 px-3 py-1.5 text-xs font-medium hover:bg-slate-100"
+            >
+              {t('addRouteNewFile')}
+            </button>
+          </div>
         </div>
-        <p className="mb-4 text-xs text-slate-500">{t('routesHelp')}</p>
+        <p className="mb-2 text-xs text-slate-500">{t('routesHelp')}</p>
+        <label className="mb-4 flex items-center gap-2 text-xs text-slate-600">
+          {t('newFilePresetLabel')}
+          <select
+            value={newFilePreset}
+            onChange={(e) => setNewFilePreset(e.target.value as ContextFilePresetId)}
+            className="rounded border border-slate-300 px-2 py-1 text-xs"
+          >
+            {CONTEXT_FILE_PRESETS.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.placementHint ?? ''}
+                {p.suggestedName} — {p.agents}
+              </option>
+            ))}
+          </select>
+        </label>
 
         {routes.length === 0 ? (
           <p className="text-sm text-slate-500">{t('routesEmpty')}</p>
@@ -546,6 +661,26 @@ export default function App() {
                         {r.perHandle.map((h, idx) => (
                           <li key={`${h.name}-${idx}`} className="flex items-center gap-2">
                             <code className="truncate rounded bg-slate-100 px-1">{h.name}</code>
+                            {h.tokens !== undefined && (
+                              <span className="text-[10px] text-slate-400">
+                                {t('fileTokens', [formatTokens(h.tokens)])}
+                              </span>
+                            )}
+                            {h.tokens !== undefined &&
+                              assessBudget(h.tokens, options.contextFileTokenBudget) !== 'ok' && (
+                                <span
+                                  className={
+                                    'rounded px-1 text-[10px] font-semibold uppercase ' +
+                                    (assessBudget(h.tokens, options.contextFileTokenBudget) === 'over'
+                                      ? 'bg-rose-100 text-rose-700'
+                                      : 'bg-amber-100 text-amber-700')
+                                  }
+                                >
+                                  {assessBudget(h.tokens, options.contextFileTokenBudget) === 'over'
+                                    ? t('badgeOverBudget')
+                                    : t('badgeNearBudget')}
+                                </span>
+                              )}
                             {h.permission !== 'granted' && (
                               <span className="rounded bg-amber-100 px-1 text-[10px] font-semibold uppercase text-amber-700">
                                 {t('badgeNeedsRegrant')}
@@ -564,13 +699,22 @@ export default function App() {
                           </li>
                         ))}
                       </ul>
-                      <button
-                        type="button"
-                        onClick={() => void handleAddHandleToRoute(r.id)}
-                        className="mt-1 text-[11px] text-slate-600 underline hover:text-slate-900"
-                      >
-                        {t('linkAnotherFile')}
-                      </button>
+                      <div className="mt-1 flex flex-wrap gap-x-3">
+                        <button
+                          type="button"
+                          onClick={() => void handleAddHandleToRoute(r.id, 'existing')}
+                          className="text-[11px] text-slate-600 underline hover:text-slate-900"
+                        >
+                          {t('linkAnotherFile')}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => void handleAddHandleToRoute(r.id, 'new')}
+                          className="text-[11px] text-slate-600 underline hover:text-slate-900"
+                        >
+                          {t('createAnotherFile')}
+                        </button>
+                      </div>
                     </div>
                   </div>
                   <div className="flex flex-shrink-0 gap-2">

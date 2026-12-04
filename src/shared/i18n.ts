@@ -19,6 +19,8 @@ import enMessages from '../../public/_locales/en/messages.json';
 interface MessageEntry {
   message: string;
   description?: string;
+  /** Chrome named placeholders: `$NAME$` in message → `content` (e.g. "$1"). */
+  placeholders?: Record<string, { content: string; example?: string }>;
 }
 
 const EN = enMessages as Record<string, MessageEntry>;
@@ -43,8 +45,17 @@ export function t(key: MessageKey, subs?: string[]): string {
     if (msg) return msg;
   }
 
-  const fallback = EN[key as string]?.message;
-  if (fallback === undefined) return key as string;
+  const entry = EN[key as string];
+  if (entry === undefined) return key as string;
+  // Resolve Chrome-style named placeholders first ($FILES$ → "$1"), the same
+  // way chrome.i18n does, then the positional substitutions.
+  let fallback = entry.message;
+  if (entry.placeholders) {
+    fallback = fallback.replace(/\$([A-Za-z0-9_@]+)\$/g, (whole, name: string) => {
+      const ph = entry.placeholders?.[name.toLowerCase()];
+      return ph ? ph.content : whole;
+    });
+  }
   if (!subs?.length) return fallback;
   return fallback.replace(/\$(\d)/g, (_, d) => subs[Number(d) - 1] ?? '');
 }

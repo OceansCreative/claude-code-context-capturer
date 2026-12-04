@@ -25,6 +25,8 @@ const sampleOptions: UserOptions = {
   claudeAiArtifactsOnly: false,
   claudeAiMaxMessages: 0,
   previewBeforeWrite: true,
+  preferMarkdownSource: true,
+  contextFileTokenBudget: 8000,
 };
 
 describe('preview-stage', () => {

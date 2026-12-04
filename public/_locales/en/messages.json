@@ -98,7 +98,7 @@
   "routesTitle": { "message": "Context file routes" },
   "addRoute": { "message": "+ Add route" },
   "routesHelp": {
-    "message": "Each capture is appended to the first route whose URL pattern matches. Mark a route as default (empty pattern) to catch unmatched URLs. Use * as a wildcard, e.g. github.com/anthropic/*. A single route can write to multiple files — pick the one your AI agent reads (CLAUDE.md for Claude Code, .cursorrules or .cursor/rules/*.mdc for Cursor, .windsurfrules for Windsurf, etc.) and add others with \"+ Link another file\"."
+    "message": "Each capture is appended to the first route whose URL pattern matches. Mark a route as default (empty pattern) to catch unmatched URLs. Use * as a wildcard, e.g. github.com/anthropic/*. A single route can write to multiple files — pick the one your AI agent reads (CLAUDE.md for Claude Code, AGENTS.md for Codex and other AGENTS.md-aware agents, .cursorrules or .cursor/rules/*.mdc for Cursor, .windsurfrules for Windsurf, etc.) and add others with \"+ Link another file\"."
   },
   "routesEmpty": {
     "message": "No routes linked yet. Captures with the \"Append to linked CLAUDE.md file\" mode will fail until you add at least one."
@@ -110,7 +110,7 @@
   "patternDefault": { "message": "(default)" },
   "unlink": { "message": "unlink" },
   "unlinkTitle": { "message": "Stop writing this route to this file" },
-  "linkAnotherFile": { "message": "+ Link another file (e.g. .cursorrules, .windsurfrules)" },
+  "linkAnotherFile": { "message": "+ Link existing file (CLAUDE.md, AGENTS.md, .cursorrules, …)" },
   "regrant": { "message": "Re-grant" },
   "editPattern": { "message": "Edit pattern" },
 
@@ -206,5 +206,22 @@
   "previewVsOriginal": { "message": "vs original" },
   "previewEditableLabel": { "message": "Markdown to write (editable)" },
   "previewSkipFuture": { "message": "Skip preview for future captures (re-enable in Options)" },
-  "previewConfirmWrite": { "message": "Confirm & write" }
+  "previewConfirmWrite": { "message": "Confirm & write" },
+
+  "budgetWarnAfterWrite": {"message": "Captured — but $FILES$ is over the ~$BUDGET$-token budget. Agents load this file every session; trim it or use MCP store mode for reference material.", "placeholders": {"files": {"content": "$1", "example": "CLAUDE.md (~9.2k)"}, "budget": {"content": "$2", "example": "8k"}}},
+  "optPreferMarkdownSource": {"message": "Prefer the site's own Markdown (llms.txt / .md)"},
+  "optPreferMarkdownSourceDesc": {"message": "On pages without a dedicated parser, first look for a clean Markdown version the site publishes for AI (a text/markdown alternate link, <page>.md, or an entry in /llms.txt) and capture it verbatim. Falls back to Readability when none exists."},
+  "contextBudgetLabel": {"message": "Context file token budget (0 = off)"},
+  "contextBudgetDesc": {"message": "Context files are loaded into every agent session. You'll see a warning in the route list, the preview, and after a capture when a file grows past this."},
+  "addRouteNewFile": {"message": "+ Create new file"},
+  "newFilePresetLabel": {"message": "New file:"},
+  "createAnotherFile": {"message": "+ Create a new file (AGENTS.md, Cursor rule…)"},
+  "newFilePlacementHint": {"message": "Tip: save $FILE$ in your project's $DIR$ folder so $AGENTS$ picks it up.", "placeholders": {"file": {"content": "$1", "example": "captured-context.mdc"}, "dir": {"content": "$2", "example": ".cursor/rules/"}, "agents": {"content": "$3", "example": "Cursor"}}},
+  "errNoSavePicker": {"message": "Your browser can't create files from extensions (showSaveFilePicker is unavailable). Create the file yourself, then use \"+ Add route\"."},
+  "fileTokens": {"message": "~$TOKENS$ tokens", "placeholders": {"tokens": {"content": "$1", "example": "2.4k"}}},
+  "badgeOverBudget": {"message": "over budget"},
+  "badgeNearBudget": {"message": "near budget"},
+  "previewTargetSize": {"message": "$FILE$: ~$BEFORE$ → ~$AFTER$ tokens", "placeholders": {"file": {"content": "$1", "example": "CLAUDE.md"}, "before": {"content": "$2", "example": "6.1k"}, "after": {"content": "$3", "example": "7.4k"}}},
+  "previewOverBudget": {"message": "This write takes a context file past the ~$BUDGET$-token budget. Agents load it every session — trim the capture, or switch to MCP store mode for reference material.", "placeholders": {"budget": {"content": "$1", "example": "8k"}}},
+  "confirmCreateNewFile": {"message": "This creates a NEW file (suggested name: $NAME$). If you pick a file that already exists, the browser will REPLACE it with an empty file. To use a file you already have, choose \"+ Add route\" / \"+ Link existing file\" instead.\n\nContinue?", "placeholders": {"name": {"content": "$1", "example": "AGENTS.md"}}}
 }

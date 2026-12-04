@@ -79,6 +79,8 @@ export type ParserName =
   | 'hashnode'
   | 'hatenablog'
   | 'hatenabookmark'
+  /** v1.7.0+: the page's own Markdown twin (llms.txt `.md` convention). */
+  | 'markdown-source'
   | 'generic'
   | 'selection';
 
@@ -116,6 +118,19 @@ export interface UserOptions {
    * Toggleable from Options or from the preview window's "skip next time".
    */
   previewBeforeWrite: boolean;
+  /**
+   * v1.7.0+: on pages without a site-specific parser, first look for a clean
+   * Markdown twin the site publishes for LLMs (`<link rel=alternate
+   * type=text/markdown>`, `<page>.md`, or an entry in `/llms.txt`) and capture
+   * that verbatim instead of running Readability.
+   */
+  preferMarkdownSource: boolean;
+  /**
+   * v1.7.0+: token budget for each linked context file (CLAUDE.md, AGENTS.md,
+   * …). Files are loaded into every agent session, so the options page and the
+   * preview warn when a file approaches/exceeds this. 0 disables the warning.
+   */
+  contextFileTokenBudget: number;
 }
 
 /**
@@ -126,6 +141,7 @@ export interface UserOptions {
 export interface CaptureOptions {
   claudeAiArtifactsOnly?: boolean;
   claudeAiMaxMessages?: number;
+  preferMarkdownSource?: boolean;
 }
 
 /** Where the captured Markdown should go. */
@@ -155,13 +171,20 @@ export const DEFAULT_OPTIONS: UserOptions = {
   claudeAiArtifactsOnly: false,
   claudeAiMaxMessages: 0,
   previewBeforeWrite: true,
+  preferMarkdownSource: true,
+  contextFileTokenBudget: 8000,
 };
 
 /** Messages exchanged between background and content scripts. */
 export type RuntimeMessage =
   | { type: 'CAPTURE_PAGE'; options?: CaptureOptions; routeId?: string }
   | { type: 'CAPTURE_SELECTION'; options?: CaptureOptions; routeId?: string }
-  | { type: 'CAPTURE_RESULT'; payload: CapturedContext }
+  | {
+      type: 'CAPTURE_RESULT';
+      payload: CapturedContext;
+      /** Non-fatal notice to show the user, e.g. a context file over budget. */
+      warning?: string;
+    }
   /** Capture succeeded but is now waiting in a preview window for the user. */
   | { type: 'CAPTURE_PENDING_PREVIEW'; payload: CapturedContext }
   | { type: 'CAPTURE_ERROR'; error: string }
@@ -300,6 +323,8 @@ export type OffscreenAppendResult =
       fileNames: string[];
       /** Per-file failures when some handles succeeded and others didn't. */
       partialFailures?: { fileName: string; reason: string }[];
+      /** v1.7.0+: estimated size of each written file after the append. */
+      sizes?: { fileName: string; tokens: number }[];
     }
   | {
       ok: false;
