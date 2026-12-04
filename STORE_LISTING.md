@@ -143,6 +143,8 @@ Available (1280×800, ready to upload):
 Still worth creating: the preview-before-write window, and the buffer view with multiple captures stacked.
 
 ### Promotional tile (optional but recommended)
+
+Ready-made tiles live in `docs/brand/promo/` (re-render with `node docs/brand/promo/render.cjs`). **Upload the small promo tile** — without it the Web Store card shows only the 128px icon, tiny, in a white box.
 - **Small promo tile**: 440×280 PNG
 - **Large promo tile**: 920×680 PNG
 - **Marquee promo tile**: 1400×560 PNG
