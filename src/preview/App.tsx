@@ -47,7 +47,7 @@ function describeDestination(staged: StagedCapture, routeLabel: string | null): 
     case 'claude-md':
       // Show the actual target route (whether URL-matched or an explicit
       // per-capture override) so the confirmation screen can't misreport it.
-      return routeLabel ? `${t('destClaudeMd')} → ${routeLabel}` : t('destClaudeMd');
+      return routeLabel ? `${t('destClaudeMd')} (${routeLabel})` : t('destClaudeMd');
     case 'mcp-store':
       return t('destMcpStore');
     case 'skill':

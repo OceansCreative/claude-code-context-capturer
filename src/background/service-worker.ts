@@ -334,7 +334,7 @@ async function notifyDelivery(
   if (outcome.partialFailures?.length) {
     const names = outcome.partialFailures.map((f) => f.fileName).join(', ');
     await notify(
-      `Captured, but not written to: ${names} (permission lapsed — re-link in options)`,
+      `Captured, but not written to: ${names}. Write permission has expired; re-link the file in Options.`,
       'error'
     );
     return undefined;

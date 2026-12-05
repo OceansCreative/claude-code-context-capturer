@@ -4,7 +4,7 @@
     "description": "Extension name shown in the Chrome Web Store and toolbar."
   },
   "extDescription": {
-    "message": "Convert any web page into Claude Code-friendly Markdown context with one click.",
+    "message": "Converts web pages and AI chat conversations into clean Markdown and appends them to your coding agent's context files.",
     "description": "Extension description shown in the Chrome Web Store."
   },
   "commandCapturePage": {
@@ -38,25 +38,25 @@
   "popupOpenSettings": { "message": "Open settings" },
   "claudeAiChat": { "message": "claude.ai chat" },
   "artifactsOnly": { "message": "Artifacts only" },
-  "artifactsOnlyShortHint": { "message": "Capture just the code/docs Claude wrote" },
+  "artifactsOnlyShortHint": { "message": "Capture only the code and documents written by Claude" },
   "lastNMessages": { "message": "Last N messages" },
   "wholeConversationHint": { "message": "0 = whole conversation" },
   "routeOverrideLabel": { "message": "Write this capture to" },
   "routeOverrideAuto": { "message": "Auto (match by URL)" },
   "routeOverrideHint": { "message": "Override the URL-matched route for this capture only." },
-  "captured": { "message": "Captured ✓" },
-  "previewWindowOpened": { "message": "Preview window opened — review there to confirm." },
-  "popupOpenSettingsToRelink": { "message": "Open settings to link / re-grant CLAUDE.md →" },
+  "captured": { "message": "Captured" },
+  "previewWindowOpened": { "message": "The preview window has opened. Review the content there and confirm." },
+  "popupOpenSettingsToRelink": { "message": "Open settings to link or re-authorize CLAUDE.md" },
   "recentCaptures": { "message": "Recent captures" },
-  "manageAllCaptures": { "message": "Manage all captures →" },
+  "manageAllCaptures": { "message": "Manage all captures" },
   "recentUntitled": { "message": "Untitled capture" },
   "recentCopy": { "message": "Copy" },
-  "recentCopied": { "message": "Copied ✓" },
+  "recentCopied": { "message": "Copied" },
   "recentCopyFailed": { "message": "Copy failed" },
-  "recentCopyTitle": { "message": "Re-copy this capture to the clipboard" },
+  "recentCopyTitle": { "message": "Copy this capture to the clipboard again" },
   "recentEmpty": { "message": "Recent captures will appear here." },
   "recentEmptyBufferHint": {
-    "message": "Turn on a buffer output mode (Settings → Default action) to collect them here."
+    "message": "To collect captures here, select a buffer output mode in Settings > Default action."
   },
   "popupShortcuts": {
     "message": "Shortcuts: Ctrl/Cmd+Shift+L (page) · Ctrl/Cmd+Shift+K (selection)"
@@ -75,21 +75,21 @@
     "message": "Adds metadata (URL, title, captured_at) at the top of the output."
   },
   "optIncludeSourceFooter": { "message": "Include source footer" },
-  "optIncludeSourceFooterDesc": { "message": "Adds a 'Source: …' link at the bottom." },
+  "optIncludeSourceFooterDesc": { "message": "Adds a \"Source\" link at the end of the output." },
   "optWrapCodeBlock": { "message": "Wrap output in fenced code block" },
   "optWrapCodeBlockDesc": {
-    "message": "Useful when pasting into chat windows that auto-format Markdown."
+    "message": "Recommended when pasting into chat windows that format Markdown automatically."
   },
   "optPreviewBeforeWrite": { "message": "Preview before write" },
   "optPreviewBeforeWriteDesc": {
-    "message": "Open a preview window so you can trim navigation menus or other cruft before the capture is committed to clipboard / buffer / CLAUDE.md / MCP store."
+    "message": "Opens a preview window so you can remove navigation menus and other unneeded text before the capture is written to the clipboard, buffer, CLAUDE.md or MCP store."
   },
   "maxBodyLengthLabel": { "message": "Maximum body length (characters, 0 = no limit)" },
   "localeLabel": { "message": "Locale" },
   "claudeAiConversationsTitle": { "message": "claude.ai conversations" },
   "claudeAiConversationsHint": { "message": "Controls applied when capturing a claude.ai chat." },
   "optArtifactsOnlyDesc": {
-    "message": "Capture just the code/documents Claude wrote (as clean code blocks), dropping the surrounding conversation."
+    "message": "Captures only the code and documents written by Claude, as code blocks, without the surrounding conversation."
   },
   "keepLastNLabel": { "message": "Keep only the last N messages (0 = whole conversation)" },
   "resetToDefaults": { "message": "Reset to defaults" },
@@ -98,52 +98,52 @@
   "routesTitle": { "message": "Context file routes" },
   "addRoute": { "message": "+ Add route" },
   "routesHelp": {
-    "message": "Each capture is appended to the first route whose URL pattern matches. Mark a route as default (empty pattern) to catch unmatched URLs. Use * as a wildcard, e.g. github.com/anthropic/*. A single route can write to multiple files — pick the one your AI agent reads (CLAUDE.md for Claude Code, AGENTS.md for Codex and other AGENTS.md-aware agents, .cursorrules or .cursor/rules/*.mdc for Cursor, .windsurfrules for Windsurf, etc.) and add others with \"+ Link existing file\" or \"+ Create a new file\"."
+    "message": "Each capture is appended to the first route whose URL pattern matches. Set a route as the default (empty pattern) to receive URLs that match no other route. Use * as a wildcard, for example github.com/anthropic/*. One route can write to several files. Select the file your AI agent reads (CLAUDE.md for Claude Code, AGENTS.md for Codex and other agents that support it, .cursorrules or .cursor/rules/*.mdc for Cursor, .windsurfrules for Windsurf) and add others with \"+ Link existing file\" or \"+ Create a new file\"."
   },
   "routesEmpty": {
-    "message": "No routes linked yet. Captures with the \"Append to linked CLAUDE.md file\" mode will fail until you add at least one."
+    "message": "No routes are linked. Captures in the \"Append to linked CLAUDE.md file\" mode will fail until at least one route is added."
   },
   "badgeDefault": { "message": "default" },
   "badgeWriteGranted": { "message": "write granted" },
-  "badgeNeedsRegrant": { "message": "needs re-grant" },
+  "badgeNeedsRegrant": { "message": "re-authorization required" },
   "patternLabel": { "message": "pattern:" },
   "patternDefault": { "message": "(default)" },
   "unlink": { "message": "unlink" },
   "unlinkTitle": { "message": "Stop writing this route to this file" },
-  "linkAnotherFile": { "message": "+ Link existing file (CLAUDE.md, AGENTS.md, .cursorrules, …)" },
-  "regrant": { "message": "Re-grant" },
+  "linkAnotherFile": { "message": "+ Link existing file (CLAUDE.md, AGENTS.md, .cursorrules, etc.)" },
+  "regrant": { "message": "Re-authorize" },
   "editPattern": { "message": "Edit pattern" },
 
   "mcpDirTitle": { "message": "MCP contexts directory" },
   "unlinkDir": { "message": "Unlink" },
   "linkDirectory": { "message": "Link directory" },
   "mcpDirHelp": {
-    "message": "With the \"Save to MCP contexts directory\" output mode, each capture is written as a standalone .md file here. The companion MCP server then exposes these to Claude Code on demand — so your research and claude.ai conversations are available without bloating CLAUDE.md."
+    "message": "In the \"Save to MCP contexts directory\" output mode, each capture is written here as a separate .md file. The bundled MCP server provides these files to Claude Code when requested, so research notes and claude.ai conversations are available without increasing the size of CLAUDE.md."
   },
   "mcpDirEmpty": {
-    "message": "No directory linked yet. Captures in \"Save to MCP contexts directory\" mode will fail until you link one."
+    "message": "No directory is linked. Captures in the \"Save to MCP contexts directory\" mode will fail until a directory is linked."
   },
   "mcpHowToSummary": { "message": "How to connect this to Claude Code" },
-  "mcpStep1": { "message": "Pick a directory inside your project (e.g. .ccc-contexts)." },
+  "mcpStep1": { "message": "Select a directory inside your project (for example, .ccc-contexts)." },
   "mcpStep2": { "message": "Register the MCP server, pointing it at that directory:" },
-  "mcpStep3": { "message": "In Claude Code, ask it to list_contexts or search_contexts." },
+  "mcpStep3": { "message": "In Claude Code, ask the agent to run list_contexts or search_contexts." },
 
   "captureBufferTitle": { "message": "Capture buffer" },
   "copyAllAsMarkdown": { "message": "Copy all as Markdown" },
   "clearAll": { "message": "Clear all" },
-  "bufferEmpty": { "message": "No captures buffered yet." },
-  "footerEnjoying": { "message": "Enjoying this?" },
+  "bufferEmpty": { "message": "No captures in the buffer." },
+  "footerEnjoying": { "message": "Related product:" },
   "footerPowerPackDesc": {
-    "message": "— the parallel-agent workflow this extension feeds context into."
+    "message": "A parallel-agent workflow that uses the context this extension collects."
   },
-  "footerLicenseLine": { "message": "MIT License · 100% local processing" },
+  "footerLicenseLine": { "message": "MIT License · All processing is local" },
 
   "errNoDirPicker": {
     "message": "Your browser does not support the File System Access directory picker."
   },
   "errCouldNotPickDir": { "message": "Could not pick directory:" },
   "errWritePermNotGranted": { "message": "Write permission was not granted." },
-  "errCouldNotRegrant": { "message": "Could not re-grant:" },
+  "errCouldNotRegrant": { "message": "Could not re-authorize:" },
   "confirmUnlinkMcpDir": {
     "message": "Unlink the MCP contexts directory? Captured files on disk are not deleted."
   },
@@ -164,26 +164,26 @@
   "bufferCopied": { "message": "All buffered captures copied to clipboard." },
   "confirmClearBuffer": { "message": "Clear all buffered captures? This cannot be undone." },
 
-  "onboardingTitle": { "message": "Get started" },
-  "onboardingGotIt": { "message": "Got it" },
+  "onboardingTitle": { "message": "Getting started" },
+  "onboardingGotIt": { "message": "Done" },
   "onboardingDismiss": { "message": "Dismiss" },
   "onboardingIntro": {
-    "message": "Three quick steps to start piping web context into your AI agent"
+    "message": "Complete these three steps to start sending web content to your AI agent."
   },
   "onboardingStep1Title": { "message": "Link a context file" },
   "onboardingStep1Desc": {
-    "message": "Point the extension at the file your AI agent reads — CLAUDE.md, .cursorrules, or similar. Every capture gets appended there. (An MCP contexts directory counts too.)"
+    "message": "Select the file your AI agent reads, such as CLAUDE.md or .cursorrules. Each capture is appended to this file. A linked MCP contexts directory or Agent Skill project folder also completes this step."
   },
   "onboardingLinkFile": { "message": "Link a file" },
   "onboardingStep2Title": { "message": "Try a capture" },
   "onboardingStep2Desc": {
-    "message": "Open any page worth keeping — a GitHub issue, a docs page, a claude.ai chat — then press Ctrl/⌘+Shift+L or click the toolbar icon. It lands in your linked file."
+    "message": "Open a page you want to keep, such as a GitHub issue, a documentation page or a claude.ai chat, then press Ctrl/⌘+Shift+L or click the toolbar icon. The content is appended to the linked file."
   },
-  "onboardingStep3Title": { "message": "You're set" },
+  "onboardingStep3Title": { "message": "Setup complete" },
   "onboardingStep3Desc": {
-    "message": "Capture anytime from the toolbar icon, the keyboard shortcuts (Ctrl/⌘+Shift+L for the page, Ctrl/⌘+Shift+K for a selection), or the right-click menu."
+    "message": "You can capture at any time from the toolbar icon, the keyboard shortcuts (Ctrl/⌘+Shift+L for the page, Ctrl/⌘+Shift+K for a selection) or the right-click menu."
   },
-  "readDocs": { "message": "Read the docs" },
+  "readDocs": { "message": "View documentation" },
   "badgeDone": { "message": "done" },
 
   "destClipboard": { "message": "System clipboard" },
@@ -192,9 +192,9 @@
   "destMcpStore": { "message": "MCP captures directory" },
   "destBoth": { "message": "Clipboard + in-extension buffer" },
   "previewLoading": { "message": "Loading capture…" },
-  "previewExpiredTitle": { "message": "This preview expired" },
+  "previewExpiredTitle": { "message": "This preview has expired" },
   "previewExpiredBody": {
-    "message": "The staged capture is no longer in session storage. This usually means the service worker restarted or the browser was closed. Trigger the capture again — the new preview will land here."
+    "message": "The capture is no longer available. This usually happens when the extension restarts or the browser is closed. Please capture the page again to open a new preview."
   },
   "previewWriting": { "message": "Writing…" },
   "previewClosing": { "message": "Closing this window…" },
@@ -205,25 +205,25 @@
   "bytes": { "message": "bytes" },
   "previewVsOriginal": { "message": "vs original" },
   "previewEditableLabel": { "message": "Markdown to write (editable)" },
-  "previewSkipFuture": { "message": "Skip preview for future captures (re-enable in Options)" },
+  "previewSkipFuture": { "message": "Skip the preview for future captures (can be re-enabled in Options)" },
   "previewConfirmWrite": { "message": "Confirm & write" },
 
   "budgetWarnAfterWrite": {"message": "Captured. Note that $FILES$ is over the ~$BUDGET$-token budget. Agents load this file every session; review its captures in Options to remove them or move them into an Agent Skill.", "placeholders": {"files": {"content": "$1", "example": "CLAUDE.md (~9.2k)"}, "budget": {"content": "$2", "example": "8k"}}},
   "optPreferMarkdownSource": {"message": "Prefer the site's own Markdown (llms.txt / .md)"},
-  "optPreferMarkdownSourceDesc": {"message": "On pages without a dedicated parser, first look for a clean Markdown version the site publishes for AI (a text/markdown alternate link, <page>.md, or an entry in /llms.txt) and capture it verbatim. Falls back to Readability when none exists."},
+  "optPreferMarkdownSourceDesc": {"message": "On pages without a dedicated parser, the extension first looks for a Markdown version that the site publishes for AI tools (a text/markdown alternate link, <page>.md, or an entry in /llms.txt) and captures it as is. If none is found, the page is extracted with Readability."},
   "contextBudgetLabel": {"message": "Context file token budget (0 = off)"},
-  "contextBudgetDesc": {"message": "Context files are loaded into every agent session. You'll see a warning in the route list, the preview, and after a capture when a file grows past this."},
+  "contextBudgetDesc": {"message": "Context files are loaded into every agent session. A warning is shown in the route list, in the preview and after a capture when a file exceeds this value."},
   "addRouteNewFile": {"message": "+ Create new file"},
   "newFilePresetLabel": {"message": "New file:"},
   "createAnotherFile": {"message": "+ Create a new file (AGENTS.md, Cursor rule…)"},
-  "newFilePlacementHint": {"message": "Tip: save $FILE$ in your project's $DIR$ folder so $AGENTS$ picks it up.", "placeholders": {"file": {"content": "$1", "example": "captured-context.mdc"}, "dir": {"content": "$2", "example": ".cursor/rules/"}, "agents": {"content": "$3", "example": "Cursor"}}},
-  "errNoSavePicker": {"message": "Your browser can't create files from extensions (showSaveFilePicker is unavailable). Create the file yourself, then use \"+ Add route\"."},
+  "newFilePlacementHint": {"message": "Save $FILE$ in the project's $DIR$ folder so that $AGENTS$ can read it.", "placeholders": {"file": {"content": "$1", "example": "captured-context.mdc"}, "dir": {"content": "$2", "example": ".cursor/rules/"}, "agents": {"content": "$3", "example": "Cursor"}}},
+  "errNoSavePicker": {"message": "This browser cannot create files from extensions (showSaveFilePicker is not available). Create the file manually, then use \"+ Add route\"."},
   "fileTokens": {"message": "~$TOKENS$ tokens", "placeholders": {"tokens": {"content": "$1", "example": "2.4k"}}},
   "badgeOverBudget": {"message": "over budget"},
   "badgeNearBudget": {"message": "near budget"},
   "previewTargetSize": {"message": "$FILE$: ~$BEFORE$ → ~$AFTER$ tokens", "placeholders": {"file": {"content": "$1", "example": "CLAUDE.md"}, "before": {"content": "$2", "example": "6.1k"}, "after": {"content": "$3", "example": "7.4k"}}},
   "previewOverBudget": {"message": "This write takes a context file past the ~$BUDGET$-token budget. Agents load it every session. Consider trimming the capture or saving reference material to an Agent Skill.", "placeholders": {"budget": {"content": "$1", "example": "8k"}}},
-  "confirmCreateNewFile": {"message": "This creates a NEW file (suggested name: $NAME$). If you pick a file that already exists, the browser will REPLACE it with an empty file. To use a file you already have, choose \"+ Add route\" / \"+ Link existing file\" instead.\n\nContinue?", "placeholders": {"name": {"content": "$1", "example": "AGENTS.md"}}},
+  "confirmCreateNewFile": {"message": "This will create a new file (suggested name: $NAME$). If you select an existing file, the browser will replace it with an empty file and its content will be lost. To use an existing file, choose \"+ Add route\" or \"+ Link existing file\" instead.\n\nDo you want to continue?", "placeholders": {"name": {"content": "$1", "example": "AGENTS.md"}}},
   "reviewPromptTitle": { "message": "Is Context Capturer useful to you?" },
   "reviewPromptBody": { "message": "A short review on the Chrome Web Store helps other developers find this extension. Please report issues or requests on GitHub." },
   "reviewPromptRate": { "message": "Write a review" },
@@ -252,7 +252,7 @@
   "inventoryConfirmRemove": {"message": "Remove $COUNT$ capture(s) from $NAME$? This cannot be undone.", "placeholders": {"count": {"content": "$1"}, "name": {"content": "$2"}}},
   "inventoryRemoved": {"message": "Removed $COUNT$ capture(s), a reduction of ~$TOKENS$ tokens.", "placeholders": {"count": {"content": "$1"}, "tokens": {"content": "$2"}}},
   "inventoryMoved": {"message": "Moved $COUNT$ capture(s) to $PATH$. About $TOKENS$ tokens are no longer loaded in every session.", "placeholders": {"count": {"content": "$1"}, "path": {"content": "$2"}, "tokens": {"content": "$3"}}},
-  "inventoryFileChanged": {"message": "The file changed since it was listed. The list has been refreshed; select again."},
+  "inventoryFileChanged": {"message": "The file was modified after the list was loaded. The list has been updated; please select the entries again."},
   "summaryButton": {"message": "Summarize on-device"},
   "summaryButtonHint": {"message": "Summarizes the page into key points with Chrome's built-in AI. Processing runs on this device and no data is sent externally. This can be undone."},
   "summaryStarting": {"message": "Preparing the on-device model…"},
@@ -263,5 +263,5 @@
   "summaryUndo": {"message": "Undo"},
   "summaryFailed": {"message": "Summary failed: $ERROR$", "placeholders": {"error": {"content": "$1"}}},
   "inventoryMovedNotRemoved": {"message": "Copied to $PATH$, but the file changed before it could be cleaned up, so nothing was removed from it. Refresh and remove the entries if you no longer need them there.", "placeholders": {"path": {"content": "$1"}}},
-  "inventoryNoFooter": {"message": "Can't tell where this capture ends (source footer was off), so it can't be removed here. Edit the file directly."}
+  "inventoryNoFooter": {"message": "The end of this capture cannot be determined because the source footer was turned off, so it cannot be removed here. Please edit the file directly."}
 }

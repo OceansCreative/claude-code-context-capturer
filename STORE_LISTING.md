@@ -12,7 +12,7 @@ This file contains the text and asset specs you'll need when submitting the exte
 ## Store listing — short description (132 chars max)
 
 ```
-Turn web pages and AI chats into clean Markdown and append them to your coding agent's context files, like CLAUDE.md or AGENTS.md.
+Converts web pages and AI chat conversations into clean Markdown and appends them to your coding agent's context files.
 ```
 
 ## Store listing — detailed description (English)

@@ -4,7 +4,7 @@
     "description": "Extension name shown in the Chrome Web Store and toolbar."
   },
   "extDescription": {
-    "message": "開いている Web ページをワンクリックで Claude Code 向けの Markdown コンテキストに変換します。",
+    "message": "Web ページや AI チャットの会話を整形済みの Markdown に変換し、コーディングエージェントのコンテキストファイルに追記します。",
     "description": "Extension description shown in the Chrome Web Store."
   },
   "commandCapturePage": {
@@ -38,25 +38,25 @@
   "popupOpenSettings": { "message": "設定を開く" },
   "claudeAiChat": { "message": "claude.ai チャット" },
   "artifactsOnly": { "message": "アーティファクトのみ" },
-  "artifactsOnlyShortHint": { "message": "Claude が書いたコード／ドキュメントだけをキャプチャ" },
+  "artifactsOnlyShortHint": { "message": "Claude が作成したコードとドキュメントのみをキャプチャ" },
   "lastNMessages": { "message": "直近 N 件のメッセージ" },
   "wholeConversationHint": { "message": "0 = 会話全体" },
   "routeOverrideLabel": { "message": "このキャプチャの書き込み先" },
   "routeOverrideAuto": { "message": "自動（URL でマッチ）" },
   "routeOverrideHint": { "message": "このキャプチャに限り、URL マッチのルートを上書きします。" },
-  "captured": { "message": "キャプチャしました ✓" },
+  "captured": { "message": "キャプチャしました" },
   "previewWindowOpened": { "message": "プレビューウィンドウを開きました。内容を確認して確定してください。" },
-  "popupOpenSettingsToRelink": { "message": "設定を開いて CLAUDE.md をリンク／再許可 →" },
+  "popupOpenSettingsToRelink": { "message": "設定を開いて CLAUDE.md をリンクまたは再許可" },
   "recentCaptures": { "message": "最近のキャプチャ" },
-  "manageAllCaptures": { "message": "すべてのキャプチャを管理 →" },
+  "manageAllCaptures": { "message": "すべてのキャプチャを管理" },
   "recentUntitled": { "message": "無題のキャプチャ" },
   "recentCopy": { "message": "コピー" },
-  "recentCopied": { "message": "コピーしました ✓" },
+  "recentCopied": { "message": "コピーしました" },
   "recentCopyFailed": { "message": "コピーに失敗しました" },
-  "recentCopyTitle": { "message": "このキャプチャをクリップボードに再コピー" },
+  "recentCopyTitle": { "message": "このキャプチャをもう一度クリップボードにコピー" },
   "recentEmpty": { "message": "最近のキャプチャはここに表示されます。" },
   "recentEmptyBufferHint": {
-    "message": "ここに集めるには、バッファ出力モード（設定 → デフォルトの動作）をオンにしてください。"
+    "message": "ここにキャプチャを表示するには、「設定 > デフォルトの動作」でバッファ出力モードを選択してください。"
   },
   "popupShortcuts": {
     "message": "ショートカット: Ctrl/Cmd+Shift+L（ページ） · Ctrl/Cmd+Shift+K（選択範囲）"
@@ -75,21 +75,21 @@
     "message": "出力の先頭にメタデータ（URL・タイトル・captured_at）を追加します。"
   },
   "optIncludeSourceFooter": { "message": "ソースフッターを含める" },
-  "optIncludeSourceFooterDesc": { "message": "末尾に「Source: …」リンクを追加します。" },
+  "optIncludeSourceFooterDesc": { "message": "出力の末尾に出典リンクを追加します。" },
   "optWrapCodeBlock": { "message": "出力をコードフェンスで囲む" },
   "optWrapCodeBlockDesc": {
-    "message": "Markdown を自動整形するチャット欄に貼り付けるときに便利です。"
+    "message": "Markdown を自動で整形するチャット欄に貼り付ける場合に推奨します。"
   },
   "optPreviewBeforeWrite": { "message": "書き込み前にプレビュー" },
   "optPreviewBeforeWriteDesc": {
-    "message": "クリップボード / バッファ / CLAUDE.md / MCP ストアへ確定する前に、ナビゲーションメニューなど不要な部分を削れるようプレビューウィンドウを開きます。"
+    "message": "クリップボード、バッファ、CLAUDE.md、MCP ストアへの書き込み前にプレビューウィンドウを開き、ナビゲーションメニューなどの不要な部分を削除できるようにします。"
   },
   "maxBodyLengthLabel": { "message": "本文の最大文字数（0 = 無制限）" },
   "localeLabel": { "message": "言語" },
   "claudeAiConversationsTitle": { "message": "claude.ai の会話" },
   "claudeAiConversationsHint": { "message": "claude.ai のチャットをキャプチャするときに適用される設定です。" },
   "optArtifactsOnlyDesc": {
-    "message": "周囲の会話を除き、Claude が書いたコード／ドキュメントだけをきれいなコードブロックとしてキャプチャします。"
+    "message": "会話部分を除き、Claude が作成したコードとドキュメントのみをコードブロックとしてキャプチャします。"
   },
   "keepLastNLabel": { "message": "直近 N 件のメッセージだけを残す（0 = 会話全体）" },
   "resetToDefaults": { "message": "デフォルトに戻す" },
@@ -98,10 +98,10 @@
   "routesTitle": { "message": "コンテキストファイルのルート" },
   "addRoute": { "message": "+ ルートを追加" },
   "routesHelp": {
-    "message": "各キャプチャは、URL パターンが最初にマッチしたルートに追記されます。マッチしない URL を受け取るには、ルートを default（空パターン）に設定してください。ワイルドカードには * を使います（例: github.com/anthropic/*）。1 つのルートは複数のファイルに書き込めます。AI エージェントが読むファイル（Claude Code なら CLAUDE.md、Codex など AGENTS.md 対応エージェントなら AGENTS.md、Cursor なら .cursorrules や .cursor/rules/*.mdc、Windsurf なら .windsurfrules など）を選び、「+ 既存のファイルをリンク」や「+ 新しいファイルを作成」で追加できます。"
+    "message": "各キャプチャは、URL パターンが最初に一致したルートに追記されます。どのルートにも一致しない URL を受け取るには、ルートをデフォルト（空のパターン）に設定してください。ワイルドカードには * を使用します（例: github.com/anthropic/*）。1 つのルートから複数のファイルに書き込めます。AI エージェントが読むファイル（Claude Code は CLAUDE.md、Codex などの対応エージェントは AGENTS.md、Cursor は .cursorrules または .cursor/rules/*.mdc、Windsurf は .windsurfrules）を選択し、「+ 既存のファイルをリンク」または「+ 新しいファイルを作成」で追加してください。"
   },
   "routesEmpty": {
-    "message": "まだルートがリンクされていません。「リンクした CLAUDE.md ファイルに追記」モードのキャプチャは、少なくとも 1 つ追加するまで失敗します。"
+    "message": "ルートがリンクされていません。「リンクした CLAUDE.md ファイルに追記」モードのキャプチャは、ルートを 1 つ以上追加するまで失敗します。"
   },
   "badgeDefault": { "message": "デフォルト" },
   "badgeWriteGranted": { "message": "書き込み許可済み" },
@@ -118,25 +118,25 @@
   "unlinkDir": { "message": "リンク解除" },
   "linkDirectory": { "message": "ディレクトリをリンク" },
   "mcpDirHelp": {
-    "message": "「MCP コンテキストディレクトリに保存」出力モードでは、各キャプチャがここに単体の .md ファイルとして書き込まれます。付属の MCP サーバーがそれらを必要に応じて Claude Code へ提供するため、CLAUDE.md を肥大化させずに調べ物や claude.ai の会話を参照できます。"
+    "message": "「MCP コンテキストディレクトリに保存」出力モードでは、各キャプチャがこのディレクトリに個別の .md ファイルとして書き込まれます。付属の MCP サーバーが要求に応じて Claude Code に提供するため、CLAUDE.md のサイズを増やさずに調査内容や claude.ai の会話を参照できます。"
   },
   "mcpDirEmpty": {
-    "message": "まだディレクトリがリンクされていません。「MCP コンテキストディレクトリに保存」モードのキャプチャは、リンクするまで失敗します。"
+    "message": "ディレクトリがリンクされていません。「MCP コンテキストディレクトリに保存」モードのキャプチャは、ディレクトリをリンクするまで失敗します。"
   },
   "mcpHowToSummary": { "message": "Claude Code への接続方法" },
-  "mcpStep1": { "message": "プロジェクト内のディレクトリを選びます（例: .ccc-contexts）。" },
+  "mcpStep1": { "message": "プロジェクト内のディレクトリを選択します（例: .ccc-contexts）。" },
   "mcpStep2": { "message": "そのディレクトリを指定して MCP サーバーを登録します:" },
   "mcpStep3": { "message": "Claude Code で list_contexts または search_contexts を実行するよう依頼します。" },
 
   "captureBufferTitle": { "message": "キャプチャバッファ" },
   "copyAllAsMarkdown": { "message": "すべて Markdown でコピー" },
-  "clearAll": { "message": "すべてクリア" },
-  "bufferEmpty": { "message": "まだバッファされたキャプチャはありません。" },
-  "footerEnjoying": { "message": "気に入っていただけましたか?" },
+  "clearAll": { "message": "すべて削除" },
+  "bufferEmpty": { "message": "バッファにキャプチャはありません。" },
+  "footerEnjoying": { "message": "関連製品:" },
   "footerPowerPackDesc": {
-    "message": "— この拡張機能がコンテキストを供給する parallel-agent ワークフローです。"
+    "message": "この拡張機能が収集したコンテキストを活用する、並列エージェント向けのワークフローです。"
   },
-  "footerLicenseLine": { "message": "MIT ライセンス · 100% ローカル処理" },
+  "footerLicenseLine": { "message": "MIT ライセンス · すべての処理をローカルで実行" },
 
   "errNoDirPicker": {
     "message": "お使いのブラウザは File System Access のディレクトリ選択に対応していません。"
@@ -145,7 +145,7 @@
   "errWritePermNotGranted": { "message": "書き込み権限が許可されませんでした。" },
   "errCouldNotRegrant": { "message": "再許可できませんでした:" },
   "confirmUnlinkMcpDir": {
-    "message": "MCP コンテキストディレクトリのリンクを解除しますか?ディスク上のキャプチャ済みファイルは削除されません。"
+    "message": "MCP コンテキストディレクトリのリンクを解除しますか？ディスク上のキャプチャ済みファイルは削除されません。"
   },
   "errNoFsaApi": { "message": "お使いのブラウザは File System Access API に対応していません。" },
   "filePickerMarkdownDesc": { "message": "Markdown" },
@@ -157,33 +157,33 @@
   "promptRoutePattern": { "message": "URL パターン（* をワイルドカードとして使用）。例: github.com/anthropic/*" },
   "errFileAlreadyLinked": { "message": "はこのルートに既にリンクされています。" },
   "confirmRemoveLastFile": {
-    "message": "これはこのルートの最後のファイルです。ルート全体を削除しますか?"
+    "message": "これはこのルートの最後のファイルです。ルート全体を削除しますか？"
   },
-  "confirmRemoveRoute": { "message": "このルートを削除しますか?ディスク上のファイルは削除されません。" },
+  "confirmRemoveRoute": { "message": "このルートを削除しますか？ディスク上のファイルは削除されません。" },
   "promptEditPattern": { "message": "新しい URL パターン（空欄 = デフォルトルート）" },
   "bufferCopied": { "message": "バッファ内のすべてのキャプチャをクリップボードにコピーしました。" },
-  "confirmClearBuffer": { "message": "バッファ内のすべてのキャプチャをクリアしますか?この操作は取り消せません。" },
+  "confirmClearBuffer": { "message": "バッファ内のすべてのキャプチャを削除しますか？この操作は取り消せません。" },
 
-  "onboardingTitle": { "message": "使ってみる" },
+  "onboardingTitle": { "message": "はじめに" },
   "onboardingGotIt": { "message": "完了" },
   "onboardingDismiss": { "message": "閉じる" },
   "onboardingIntro": {
-    "message": "Web のコンテキストを AI エージェントに流し込むための 3 つの簡単なステップ"
+    "message": "次の 3 つの手順で、Web の内容を AI エージェントに渡せるようになります。"
   },
   "onboardingStep1Title": { "message": "コンテキストファイルをリンク" },
   "onboardingStep1Desc": {
-    "message": "AI エージェントが読むファイル（CLAUDE.md、.cursorrules など）を拡張機能に指定します。すべてのキャプチャがそこに追記されます。（MCP コンテキストディレクトリでも構いません。）"
+    "message": "AI エージェントが読むファイル（CLAUDE.md、.cursorrules など）を指定します。キャプチャはこのファイルに追記されます。MCP コンテキストディレクトリまたは Agent Skill のプロジェクトフォルダをリンクした場合も、この手順は完了となります。"
   },
   "onboardingLinkFile": { "message": "ファイルをリンク" },
   "onboardingStep2Title": { "message": "キャプチャを試す" },
   "onboardingStep2Desc": {
-    "message": "残しておきたいページ（GitHub の issue、ドキュメント、claude.ai のチャットなど）を開き、Ctrl/⌘+Shift+L を押すかツールバーのアイコンをクリックします。リンクしたファイルに追記されます。"
+    "message": "保存したいページ（GitHub の issue、ドキュメント、claude.ai のチャットなど）を開き、Ctrl/⌘+Shift+L を押すか、ツールバーのアイコンをクリックします。内容がリンクしたファイルに追記されます。"
   },
-  "onboardingStep3Title": { "message": "準備完了" },
+  "onboardingStep3Title": { "message": "設定完了" },
   "onboardingStep3Desc": {
-    "message": "ツールバーのアイコン、キーボードショートカット（ページは Ctrl/⌘+Shift+L、選択範囲は Ctrl/⌘+Shift+K）、右クリックメニューからいつでもキャプチャできます。"
+    "message": "ツールバーのアイコン、キーボードショートカット（ページは Ctrl/⌘+Shift+L、選択範囲は Ctrl/⌘+Shift+K）、右クリックメニューから、いつでもキャプチャできます。"
   },
-  "readDocs": { "message": "ドキュメントを読む" },
+  "readDocs": { "message": "ドキュメントを見る" },
   "badgeDone": { "message": "完了" },
 
   "destClipboard": { "message": "システムのクリップボード" },
@@ -192,9 +192,9 @@
   "destMcpStore": { "message": "MCP キャプチャディレクトリ" },
   "destBoth": { "message": "クリップボード + 拡張機能内のバッファ" },
   "previewLoading": { "message": "キャプチャを読み込み中…" },
-  "previewExpiredTitle": { "message": "このプレビューは期限切れです" },
+  "previewExpiredTitle": { "message": "このプレビューは有効期限が切れています" },
   "previewExpiredBody": {
-    "message": "ステージされたキャプチャがセッションストレージに残っていません。通常はサービスワーカーの再起動やブラウザの終了が原因です。もう一度キャプチャを実行すると、新しいプレビューがここに表示されます。"
+    "message": "キャプチャのデータが残っていません。拡張機能の再起動やブラウザの終了が主な原因です。もう一度キャプチャを実行すると、新しいプレビューが開きます。"
   },
   "previewWriting": { "message": "書き込み中…" },
   "previewClosing": { "message": "このウィンドウを閉じています…" },
@@ -205,25 +205,25 @@
   "bytes": { "message": "バイト" },
   "previewVsOriginal": { "message": "（元との差）" },
   "previewEditableLabel": { "message": "書き込む Markdown（編集可能）" },
-  "previewSkipFuture": { "message": "今後のキャプチャはプレビューをスキップ（設定で再有効化できます）" },
+  "previewSkipFuture": { "message": "今後のキャプチャではプレビューを省略する（設定で再度有効にできます）" },
   "previewConfirmWrite": { "message": "確定して書き込む" },
 
-  "budgetWarnAfterWrite": {"message": "キャプチャしました。ただし $FILES$ がトークン予算（約 $BUDGET$）を超えています。このファイルはエージェントが毎セッション読み込むため、設定画面の「キャプチャを棚卸し」で削除するか、Agent Skill へ移動することをおすすめします。", "placeholders": {"files": {"content": "$1", "example": "CLAUDE.md (~9.2k)"}, "budget": {"content": "$2", "example": "8k"}}},
+  "budgetWarnAfterWrite": {"message": "キャプチャしました。ただし、$FILES$ がトークン予算（約 $BUDGET$）を超えています。このファイルはエージェントが毎セッション読み込むため、設定画面の「キャプチャを棚卸し」から削除するか、Agent Skill へ移動することを推奨します。", "placeholders": {"files": {"content": "$1", "example": "CLAUDE.md (~9.2k)"}, "budget": {"content": "$2", "example": "8k"}}},
   "optPreferMarkdownSource": {"message": "サイト自身の Markdown 版を優先（llms.txt / .md）"},
-  "optPreferMarkdownSourceDesc": {"message": "専用パーサーのないページでは、サイトが AI 向けに公開しているクリーンな Markdown 版（text/markdown の alternate リンク、<ページ>.md、/llms.txt の掲載）をまず探し、見つかればそのまま取り込みます。なければ従来どおり Readability で抽出します。"},
+  "optPreferMarkdownSourceDesc": {"message": "専用パーサーのないページでは、サイトが AI ツール向けに公開している Markdown 版（text/markdown の alternate リンク、<ページ>.md、/llms.txt の掲載）を先に探し、見つかった場合はそのまま取り込みます。見つからない場合は Readability で抽出します。"},
   "contextBudgetLabel": {"message": "コンテキストファイルのトークン予算（0 = 無効）"},
-  "contextBudgetDesc": {"message": "コンテキストファイルはエージェントの毎セッションに読み込まれます。この値を超えると、ルート一覧・プレビュー・キャプチャ後に警告を表示します。"},
+  "contextBudgetDesc": {"message": "コンテキストファイルはエージェントの毎セッションに読み込まれます。ファイルがこの値を超えると、ルート一覧、プレビュー、キャプチャ後に警告を表示します。"},
   "addRouteNewFile": {"message": "+ 新規ファイルを作成"},
   "newFilePresetLabel": {"message": "新規ファイル:"},
   "createAnotherFile": {"message": "+ 新しいファイルを作成（AGENTS.md、Cursor ルールなど）"},
-  "newFilePlacementHint": {"message": "ヒント: $AGENTS$ に読み込ませるには、$FILE$ をプロジェクトの $DIR$ フォルダに保存してください。", "placeholders": {"file": {"content": "$1", "example": "captured-context.mdc"}, "dir": {"content": "$2", "example": ".cursor/rules/"}, "agents": {"content": "$3", "example": "Cursor"}}},
-  "errNoSavePicker": {"message": "お使いのブラウザでは拡張機能からファイルを作成できません（showSaveFilePicker 非対応）。ファイルを手動で作成してから「+ ルートを追加」を使ってください。"},
+  "newFilePlacementHint": {"message": "$AGENTS$ に読み込ませるには、$FILE$ をプロジェクトの $DIR$ フォルダに保存してください。", "placeholders": {"file": {"content": "$1", "example": "captured-context.mdc"}, "dir": {"content": "$2", "example": ".cursor/rules/"}, "agents": {"content": "$3", "example": "Cursor"}}},
+  "errNoSavePicker": {"message": "このブラウザでは、拡張機能からファイルを作成できません（showSaveFilePicker に未対応）。ファイルを手動で作成してから「+ ルートを追加」を使用してください。"},
   "fileTokens": {"message": "約 $TOKENS$ トークン", "placeholders": {"tokens": {"content": "$1", "example": "2.4k"}}},
   "badgeOverBudget": {"message": "予算超過"},
   "badgeNearBudget": {"message": "予算間近"},
   "previewTargetSize": {"message": "$FILE$: 約 $BEFORE$ → 約 $AFTER$ トークン", "placeholders": {"file": {"content": "$1", "example": "CLAUDE.md"}, "before": {"content": "$2", "example": "6.1k"}, "after": {"content": "$3", "example": "7.4k"}}},
-  "previewOverBudget": {"message": "この書き込みでコンテキストファイルがトークン予算（約 $BUDGET$）を超えます。エージェントが毎セッション読み込むため、キャプチャを削るか、参考資料は Agent Skill に保存することをおすすめします。", "placeholders": {"budget": {"content": "$1", "example": "8k"}}},
-  "confirmCreateNewFile": {"message": "新しいファイルを作成します（推奨名: $NAME$）。既存のファイルを選ぶと、ブラウザがそのファイルを空のファイルで置き換えます（内容が消えます）。既存のファイルを使う場合は「+ ルートを追加」/「+ 既存のファイルをリンク」を使ってください。\n\n続けますか？", "placeholders": {"name": {"content": "$1", "example": "AGENTS.md"}}},
+  "previewOverBudget": {"message": "この書き込みにより、コンテキストファイルがトークン予算（約 $BUDGET$）を超えます。エージェントが毎セッション読み込むため、キャプチャを削減するか、参考資料は Agent Skill に保存することを推奨します。", "placeholders": {"budget": {"content": "$1", "example": "8k"}}},
+  "confirmCreateNewFile": {"message": "新しいファイルを作成します（推奨名: $NAME$）。既存のファイルを選択すると、ブラウザがそのファイルを空のファイルで置き換え、内容が失われます。既存のファイルを使用する場合は、「+ ルートを追加」または「+ 既存のファイルをリンク」を選択してください。\n\n続行しますか？", "placeholders": {"name": {"content": "$1", "example": "AGENTS.md"}}},
   "reviewPromptTitle": { "message": "Context Capturer は役に立っていますか？" },
   "reviewPromptBody": { "message": "Chrome ウェブストアに短いレビューを書いていただけると、他の開発者が見つけやすくなります。不具合やご要望は GitHub でお知らせください。" },
   "reviewPromptRate": { "message": "レビューを書く" },
@@ -263,5 +263,5 @@
   "summaryUndo": {"message": "元に戻す"},
   "summaryFailed": {"message": "要約に失敗しました: $ERROR$", "placeholders": {"error": {"content": "$1"}}},
   "inventoryMovedNotRemoved": {"message": "$PATH$ にコピーしましたが、その間にファイルが変更されたため、ファイルからは削除していません。一覧を更新し、不要であれば削除してください。", "placeholders": {"path": {"content": "$1"}}},
-  "inventoryNoFooter": {"message": "出典フッターがないため終わりの位置を判断できず、ここでは削除できません。ファイルを直接編集してください。"}
+  "inventoryNoFooter": {"message": "出典フッターが無効の状態で書き込まれたため、このキャプチャの終わりを判別できません。ここでは削除できないため、ファイルを直接編集してください。"}
 }

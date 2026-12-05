@@ -684,7 +684,7 @@ export default function App() {
             {CONTEXT_FILE_PRESETS.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.placementHint ?? ''}
-                {p.suggestedName} — {p.agents}
+                {p.suggestedName} ({p.agents})
               </option>
             ))}
           </select>

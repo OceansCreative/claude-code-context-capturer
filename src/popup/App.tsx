@@ -254,7 +254,7 @@ export default function App() {
         <section className="mt-3">
           <label className="block text-xs text-slate-700">
             <span className="mb-1 flex items-center gap-1 font-medium">
-              <span aria-hidden>→</span> {t('routeOverrideLabel')}
+              {t('routeOverrideLabel')}
             </span>
             <select
               value={routeOverride}
@@ -278,7 +278,7 @@ export default function App() {
       {isClaudeAi && options && (
         <section className="mt-3 rounded border border-violet-200 bg-violet-50 p-2.5">
           <h2 className="mb-1.5 flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wide text-violet-700">
-            <span aria-hidden>✦</span> {t('claudeAiChat')}
+            {t('claudeAiChat')}
           </h2>
 
           <label className="flex cursor-pointer items-center justify-between gap-2 text-xs text-slate-700">

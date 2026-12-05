@@ -103,7 +103,7 @@ async function appendToRoute(
     if (perm !== 'granted') {
       partialFailures.push({
         fileName,
-        reason: `permission lapsed (re-link "${route.label}" → ${fileName} in options)`,
+        reason: `write permission expired; re-link ${fileName} on route "${route.label}" in Options`,
       });
       continue;
     }
