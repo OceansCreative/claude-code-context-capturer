@@ -13,6 +13,7 @@ import { buildContextSlug, dedupePrefix } from '@/shared/slug';
 import { buildArtifactFiles } from '@/shared/artifact-file';
 import { t } from '@/shared/i18n';
 import { budgetWarning } from '@/shared/budget-warning';
+import { sanitizeSkillName } from '@/shared/skill-store';
 import { buildUninstallSurveyUrl, recordSuccessfulCapture } from '@/shared/feedback';
 import type {
   CapturedContext,
@@ -20,6 +21,7 @@ import type {
   OffscreenClipboardResult,
   OffscreenMcpStoreResult,
   OffscreenMessage,
+  OffscreenSkillResult,
   RuntimeMessage,
   UserOptions,
 } from '@/shared/types';
@@ -306,6 +308,9 @@ async function deliver(
   if (options.defaultMode === 'mcp-store') {
     await writeToMcpStore(ctx, markdown);
   }
+  if (options.defaultMode === 'skill') {
+    await writeToSkill(ctx, markdown, options);
+  }
   return {};
 }
 
@@ -381,6 +386,34 @@ async function writeToMcpStore(
     const reason = result?.reason ?? 'write-failed';
     const detail = result?.message ?? 'Unknown error';
     throw new Error(`${reason}: ${detail}`);
+  }
+}
+
+/**
+ * v1.9.0+: save the capture as a reference file of the project's Agent Skill.
+ * Same file set and re-capture semantics as the MCP store (one file per
+ * capture, claude.ai artifacts split out, deduped captures replaced), but
+ * written under `.claude/skills/<name>/references/` with SKILL.md as the index.
+ */
+async function writeToSkill(
+  ctx: CapturedContext,
+  markdown: string,
+  options: UserOptions
+): Promise<void> {
+  const files = [
+    { fileName: `${buildContextSlug(ctx)}.md`, content: markdown },
+    ...buildArtifactFiles(ctx),
+  ];
+  const result = await sendToOffscreenWithRetry<OffscreenSkillResult>({
+    target: 'offscreen',
+    type: 'WRITE_SKILL_FILESET',
+    skillName: sanitizeSkillName(options.skillName),
+    cleanupPrefix: ctx.dedupeKey ? dedupePrefix(ctx.dedupeKey) : null,
+    files,
+    mirrorAgents: options.skillMirrorAgents,
+  });
+  if (!result?.ok) {
+    throw new Error(`${result?.reason ?? 'write-failed'}: ${result?.message ?? 'Unknown error'}`);
   }
 }
 

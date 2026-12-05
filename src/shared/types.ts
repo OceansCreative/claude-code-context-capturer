@@ -131,6 +131,13 @@ export interface UserOptions {
    * preview warn when a file approaches/exceeds this. 0 disables the warning.
    */
   contextFileTokenBudget: number;
+  /**
+   * v1.9.0+: `skill` output mode — the skill folder name under
+   * `.claude/skills/` (Agent Skills naming rules; see sanitizeSkillName).
+   */
+  skillName: string;
+  /** v1.9.0+: also write the skill under `.agents/skills/` for other agents. */
+  skillMirrorAgents: boolean;
 }
 
 /**
@@ -158,6 +165,12 @@ export type OutputMode =
    * Code on demand (without bloating CLAUDE.md).
    */
   | 'mcp-store'
+  /**
+   * v1.9.0+: save each capture as a reference file of an Agent Skill
+   * (`.claude/skills/<name>/references/`), with SKILL.md kept as an index.
+   * Agents load it only when relevant — no server needed.
+   */
+  | 'skill'
   /** Clipboard + buffer. */
   | 'both';
 
@@ -173,6 +186,8 @@ export const DEFAULT_OPTIONS: UserOptions = {
   previewBeforeWrite: true,
   preferMarkdownSource: true,
   contextFileTokenBudget: 8000,
+  skillName: 'web-references',
+  skillMirrorAgents: false,
 };
 
 /** Messages exchanged between background and content scripts. */
@@ -300,6 +315,15 @@ export type OffscreenMessage =
     }
   | {
       target: 'offscreen';
+      /** v1.9.0+: write reference files into the linked project's skill folder. */
+      type: 'WRITE_SKILL_FILESET';
+      skillName: string;
+      cleanupPrefix: string | null;
+      files: Array<{ fileName: string; content: string }>;
+      mirrorAgents: boolean;
+    }
+  | {
+      target: 'offscreen';
       type: 'WRITE_TO_CLIPBOARD';
       /** Text to place on the system clipboard. */
       content: string;
@@ -341,6 +365,15 @@ export type OffscreenMcpStoreResult =
       message: string;
     };
 
+/** Result returned from the offscreen document for skill writes (v1.9.0+). */
+export type OffscreenSkillResult =
+  | { ok: true; skillPaths: string[]; referenceCount: number; skillMdTokens: number }
+  | {
+      ok: false;
+      reason: 'no-handle' | 'permission-denied' | 'write-failed';
+      message: string;
+    };
+
 /** Result returned from the offscreen document for clipboard writes. */
 export type OffscreenClipboardResult =
   | { ok: true }
@@ -353,4 +386,5 @@ export type OffscreenClipboardResult =
 export type OffscreenResult =
   | OffscreenAppendResult
   | OffscreenMcpStoreResult
+  | OffscreenSkillResult
   | OffscreenClipboardResult;

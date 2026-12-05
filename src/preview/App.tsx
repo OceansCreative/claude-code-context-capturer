@@ -5,6 +5,19 @@ import { resolveTargetRoute } from '@/shared/route-matcher';
 import type { RuntimeMessage, StagedCapture } from '@/shared/types';
 import { t } from '@/shared/i18n';
 import { assessBudget, estimateTokens, formatTokens } from '@/shared/context-budget';
+import {
+  createSummarizer,
+  summarizeCapture,
+  summarizerAvailability,
+  type SummarizerAvailability,
+} from '@/shared/on-device-summary';
+
+/** v1.9.0+: on-device summarization state. */
+type SummaryState =
+  | { kind: 'idle' }
+  | { kind: 'running'; progress: string }
+  | { kind: 'done'; before: string; beforeTokens: number; afterTokens: number; truncated: boolean }
+  | { kind: 'error'; message: string };
 
 type LoadState =
   | { kind: 'loading' }
@@ -37,6 +50,8 @@ function describeDestination(staged: StagedCapture, routeLabel: string | null): 
       return routeLabel ? `${t('destClaudeMd')} → ${routeLabel}` : t('destClaudeMd');
     case 'mcp-store':
       return t('destMcpStore');
+    case 'skill':
+      return t('destSkill');
     case 'both':
       return t('destBoth');
     default:
@@ -49,6 +64,8 @@ export default function App() {
   const [skipFuture, setSkipFuture] = useState(false);
   const [routeLabel, setRouteLabel] = useState<string | null>(null);
   const [targetSizes, setTargetSizes] = useState<TargetFileSize[]>([]);
+  const [summaryAvail, setSummaryAvail] = useState<SummarizerAvailability>('unavailable');
+  const [summary, setSummary] = useState<SummaryState>({ kind: 'idle' });
 
   useEffect(() => {
     const id = getStageIdFromUrl();
@@ -62,6 +79,7 @@ export default function App() {
         return;
       }
       setState({ kind: 'ready', staged, edited: staged.finalMarkdown });
+      void summarizerAvailability(staged.options.locale).then(setSummaryAvail);
       // For CLAUDE.md mode, resolve the real target route (honoring any
       // per-capture override) so the destination label is accurate.
       if (staged.options.defaultMode === 'claude-md') {
@@ -100,6 +118,48 @@ export default function App() {
       const errMsg = err instanceof Error ? err.message : String(err);
       setState({ kind: 'done', ok: false, message: errMsg });
     }
+  }
+
+  /** v1.9.0+: condense the body with Chrome's on-device Summarizer. */
+  async function handleSummarize() {
+    if (state.kind !== 'ready') return;
+    const { staged, edited } = state;
+    const locale = staged.options.locale;
+    setSummary({ kind: 'running', progress: t('summaryStarting') });
+    try {
+      // Created inside the click handler: a first-time model download needs
+      // the user gesture.
+      const summarizer = await createSummarizer(locale, (f) =>
+        setSummary({ kind: 'running', progress: t('summaryDownloading', [String(Math.round(f * 100))]) })
+      );
+      try {
+        const result = await summarizeCapture(edited, summarizer, {
+          title: staged.payload.title,
+          url: staged.payload.url,
+          locale,
+          onChunk: (done, total) =>
+            setSummary({ kind: 'running', progress: t('summaryProgress', [String(done), String(total)]) }),
+        });
+        setState({ kind: 'ready', staged, edited: result.markdown });
+        setSummary({
+          kind: 'done',
+          before: edited,
+          beforeTokens: estimateTokens(edited),
+          afterTokens: estimateTokens(result.markdown),
+          truncated: result.truncated,
+        });
+      } finally {
+        summarizer.destroy?.();
+      }
+    } catch (err) {
+      setSummary({ kind: 'error', message: err instanceof Error ? err.message : String(err) });
+    }
+  }
+
+  function handleUndoSummary() {
+    if (state.kind !== 'ready' || summary.kind !== 'done') return;
+    setState({ kind: 'ready', staged: state.staged, edited: summary.before });
+    setSummary({ kind: 'idle' });
   }
 
   async function handleCancel() {
@@ -264,14 +324,51 @@ export default function App() {
       </header>
 
       <main className="flex min-h-0 flex-1 flex-col p-6">
-        <label className="mb-2 text-xs font-medium uppercase tracking-wide text-slate-500">
-          {t('previewEditableLabel')}
-        </label>
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+          <label className="text-xs font-medium uppercase tracking-wide text-slate-500">
+            {t('previewEditableLabel')}
+          </label>
+          {summaryAvail !== 'unavailable' && (
+            <div className="flex items-center gap-2 text-xs">
+              {summary.kind === 'running' && <span className="text-slate-500">{summary.progress}</span>}
+              {summary.kind === 'done' && (
+                <>
+                  <span className="text-emerald-700">
+                    {t('summaryDone', [formatTokens(summary.beforeTokens), formatTokens(summary.afterTokens)])}
+                    {summary.truncated ? ` ${t('summaryTruncated')}` : ''}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleUndoSummary}
+                    className="text-slate-500 underline hover:text-slate-800"
+                  >
+                    {t('summaryUndo')}
+                  </button>
+                </>
+              )}
+              {summary.kind === 'error' && (
+                <span className="text-rose-700">{t('summaryFailed', [summary.message])}</span>
+              )}
+              {summary.kind !== 'done' && (
+                <button
+                  type="button"
+                  disabled={summary.kind === 'running'}
+                  onClick={() => void handleSummarize()}
+                  title={t('summaryButtonHint')}
+                  className="rounded border border-violet-300 bg-violet-50 px-2 py-1 font-medium text-violet-800 hover:bg-violet-100 disabled:opacity-60"
+                >
+                  ✦ {t('summaryButton')}
+                </button>
+              )}
+            </div>
+          )}
+        </div>
         <textarea
           value={edited}
           onChange={(e) =>
             setState({ kind: 'ready', staged, edited: e.target.value })
           }
+          readOnly={summary.kind === 'running'}
           className="min-h-0 flex-1 resize-none rounded border border-slate-300 p-3 font-mono text-xs leading-relaxed focus:border-slate-500 focus:outline-none"
           spellCheck={false}
         />

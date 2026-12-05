@@ -32,7 +32,7 @@ What it captures
 Articles and documentation, technical Q&A and discussion threads, code snippets, research papers, video transcripts, and your own AI chat conversations. Sites with dedicated support keep their structure (code blocks with language, nested replies, tables); everything else goes through a general-purpose article extractor. When a documentation site publishes its own Markdown version for AI tools, that version is used as-is.
 
 Keep context lean
-Context files are loaded into every agent session, so size matters. The extension shows each file's estimated token count, previews the before/after size, and warns when a file grows past your budget. For large reference material, an optional local MCP server lets your agent pull captures only when it needs them.
+Context files are loaded into every agent session, so size matters. The extension shows each file's estimated token count, previews the before/after size, and warns when a file grows past your budget. Reference material can instead be saved as an Agent Skill, which agents open only when a task needs it, and a review screen lets you remove old captures or move them into that skill. Long pages can be condensed to key points with Chrome's on-device AI before they are written.
 
 Other conveniences
 • Preview and trim before writing
@@ -68,7 +68,7 @@ URL を渡すだけではエージェントがページを読めないことが�
 記事や技術ドキュメント、Q&A やディスカッションのスレッド、コードスニペット、論文、動画の文字起こし、AI チャットの会話。専用対応のあるサイトでは構造(言語付きコードブロック、返信のネスト、表)を保ち、それ以外は汎用の本文抽出で処理します。ドキュメントサイトが AI 向けに Markdown 版を公開している場合は、それをそのまま取り込みます。
 
 コンテキストを軽く保つ
-コンテキストファイルはエージェントの毎セッションに読み込まれるため、サイズが重要です。各ファイルの推定トークン数、書き込み前後のサイズを表示し、予算を超えると警告します。大きな参考資料は、付属のローカル MCP サーバーで必要なときだけエージェントに渡せます。
+コンテキストファイルはエージェントの毎セッションに読み込まれるため、サイズが重要です。各ファイルの推定トークン数、書き込み前後のサイズを表示し、予算を超えると警告します。参考資料は Agent Skill として保存でき、エージェントは必要なときだけ開きます。棚卸し画面では、古いキャプチャを削除したりスキルへ移したりできます。長いページは、書き込む前に Chrome の端末内 AI で要点に絞れます。
 
 その他
 • 書き込み前にプレビューして不要部分を削除

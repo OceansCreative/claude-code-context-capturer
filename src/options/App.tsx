@@ -22,7 +22,12 @@ import {
   saveMcpDir,
   getMcpDir,
   clearMcpDir,
+  saveSkillProjectDir,
+  getSkillProjectDir,
+  clearSkillProjectDir,
 } from '@/shared/handle-store';
+import ContextInventory from './ContextInventory';
+import { sanitizeSkillName } from '@/shared/skill-store';
 import {
   DEFAULT_OPTIONS,
   type ClaudeMdRoute,
@@ -122,6 +127,11 @@ export default function App() {
   const [routes, setRoutes] = useState<RouteRow[]>([]);
   const [mcpDirName, setMcpDirName] = useState<string | null>(null);
   const [mcpDirPermission, setMcpDirPermission] = useState<PermissionState | null>(null);
+  // v1.9.0+: skill output mode — the linked project folder.
+  const [skillDirName, setSkillDirName] = useState<string | null>(null);
+  const [skillDirPermission, setSkillDirPermission] = useState<PermissionState | null>(null);
+  // v1.9.0+: which linked file's capture inventory is open (route id + handle index).
+  const [inventoryOpen, setInventoryOpen] = useState<{ routeId: string; idx: number } | null>(null);
   // v1.7.0+: which preset the "Create new file" buttons use.
   const [newFilePreset, setNewFilePreset] = useState<ContextFilePresetId>('claude');
 
@@ -137,6 +147,7 @@ export default function App() {
     void readBuffer().then(setBuffer);
     void refreshRoutes();
     void refreshMcpDir();
+    void refreshSkillDir();
 
     const welcome =
       new URLSearchParams(window.location.search).get('welcome') === '1';
@@ -202,6 +213,60 @@ export default function App() {
     }
     await clearMcpDir();
     await refreshMcpDir();
+  }
+
+  async function refreshSkillDir() {
+    const dir = await getSkillProjectDir();
+    setSkillDirName(dir?.name ?? null);
+    setSkillDirPermission(dir ? await dir.queryPermission({ mode: 'readwrite' }) : null);
+  }
+
+  async function handleLinkSkillDir() {
+    if (!('showDirectoryPicker' in window)) {
+      alert(t('errNoDirPicker'));
+      return;
+    }
+    let dir: FileSystemDirectoryHandle;
+    try {
+      // @ts-expect-error showDirectoryPicker is not in older lib.dom typings
+      dir = await window.showDirectoryPicker({ mode: 'readwrite', id: 'ccc-skill-project' });
+    } catch (err) {
+      if (err instanceof DOMException && err.name === 'AbortError') return;
+      alert(`${t('errCouldNotPickDir')} ${err instanceof Error ? err.message : String(err)}`);
+      return;
+    }
+    if ((await dir.requestPermission({ mode: 'readwrite' })) !== 'granted') {
+      alert(t('errWritePermNotGranted'));
+      return;
+    }
+    await saveSkillProjectDir(dir);
+    await refreshSkillDir();
+  }
+
+  async function handleRegrantSkillDir() {
+    const dir = await getSkillProjectDir();
+    if (!dir) return;
+    try {
+      await dir.requestPermission({ mode: 'readwrite' });
+    } finally {
+      await refreshSkillDir();
+    }
+  }
+
+  async function handleUnlinkSkillDir() {
+    if (!confirm(t('confirmUnlinkSkillDir'))) return;
+    await clearSkillProjectDir();
+    await refreshSkillDir();
+  }
+
+  /** The linked project folder with write permission (prompts if needed), or null. */
+  async function acquireSkillDir(): Promise<FileSystemDirectoryHandle | null> {
+    const dir = await getSkillProjectDir();
+    if (!dir) return null;
+    let perm = await dir.queryPermission({ mode: 'readwrite' });
+    if (perm !== 'granted') perm = await dir.requestPermission({ mode: 'readwrite' });
+    await refreshSkillDir();
+    return perm === 'granted' ? dir : null;
   }
 
   async function refreshRoutes() {
@@ -416,7 +481,7 @@ export default function App() {
     routeHandleGrants: routes.map((r) =>
       r.perHandle.some((h) => h.permission === 'granted')
     ),
-    mcpDirGranted: mcpDirPermission === 'granted',
+    mcpDirGranted: mcpDirPermission === 'granted' || skillDirPermission === 'granted',
     everCaptured,
     bufferCount: buffer.length,
   });
@@ -448,6 +513,7 @@ export default function App() {
             <option value="clipboard">{t('outputModeClipboard')}</option>
             <option value="append-buffer">{t('outputModeAppendBuffer')}</option>
             <option value="claude-md">{t('outputModeClaudeMd')}</option>
+            <option value="skill">{t('outputModeSkill')}</option>
             <option value="mcp-store">{t('outputModeMcpStore')}</option>
             <option value="both">{t('outputModeBoth')}</option>
           </select>
@@ -686,6 +752,19 @@ export default function App() {
                                 {t('badgeNeedsRegrant')}
                               </span>
                             )}
+                            {h.permission === 'granted' && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setInventoryOpen((cur) =>
+                                    cur?.routeId === r.id && cur.idx === idx ? null : { routeId: r.id, idx }
+                                  )
+                                }
+                                className="text-[10px] text-slate-500 underline hover:text-slate-800"
+                              >
+                                {t('inventoryOpen')}
+                              </button>
+                            )}
                             {r.handles.length > 1 && (
                               <button
                                 type="button"
@@ -699,6 +778,22 @@ export default function App() {
                           </li>
                         ))}
                       </ul>
+                      {inventoryOpen?.routeId === r.id && r.handles[inventoryOpen.idx] && (
+                        <ContextInventory
+                          handle={r.handles[inventoryOpen.idx]}
+                          skill={
+                            skillDirName
+                              ? {
+                                  name: sanitizeSkillName(options.skillName),
+                                  mirrorAgents: options.skillMirrorAgents,
+                                  acquire: acquireSkillDir,
+                                }
+                              : null
+                          }
+                          onChanged={() => void refreshRoutes()}
+                          onClose={() => setInventoryOpen(null)}
+                        />
+                      )}
                       <div className="mt-1 flex flex-wrap gap-x-3">
                         <button
                           type="button"
@@ -747,6 +842,76 @@ export default function App() {
             ))}
           </ul>
         )}
+      </section>
+
+      <section className="mb-10 rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="mb-2 flex items-center justify-between">
+          <h2 className="text-lg font-semibold">{t('skillTitle')}</h2>
+          {skillDirName ? (
+            <button
+              type="button"
+              onClick={() => void handleUnlinkSkillDir()}
+              className="rounded border border-rose-300 px-3 py-1.5 text-xs text-rose-700 hover:bg-rose-50"
+            >
+              {t('unlink')}
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => void handleLinkSkillDir()}
+              className="rounded bg-slate-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-700"
+            >
+              {t('skillLinkProject')}
+            </button>
+          )}
+        </div>
+        <p className="mb-4 text-xs text-slate-500">{t('skillHelp')}</p>
+
+        {skillDirName ? (
+          <div className="mb-4 flex flex-wrap items-center gap-2 text-sm">
+            <code className="rounded bg-slate-100 px-1.5 py-0.5">
+              {skillDirName}/.claude/skills/{sanitizeSkillName(options.skillName)}/
+            </code>
+            <span
+              className={
+                'rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase ' +
+                (skillDirPermission === 'granted'
+                  ? 'bg-emerald-100 text-emerald-700'
+                  : 'bg-amber-100 text-amber-700')
+              }
+            >
+              {skillDirPermission === 'granted' ? t('badgeWriteGranted') : t('badgeNeedsRegrant')}
+            </span>
+            {skillDirPermission !== 'granted' && (
+              <button
+                type="button"
+                onClick={() => void handleRegrantSkillDir()}
+                className="rounded border border-amber-300 px-2 py-1 text-xs text-amber-700 hover:bg-amber-50"
+              >
+                {t('regrant')}
+              </button>
+            )}
+          </div>
+        ) : (
+          <p className="mb-4 text-sm text-slate-500">{t('skillEmpty')}</p>
+        )}
+
+        <Field label={t('skillNameLabel')}>
+          <input
+            type="text"
+            value={options.skillName}
+            onChange={(e) => setOptions({ ...options, skillName: e.target.value })}
+            onBlur={() => setOptions({ ...options, skillName: sanitizeSkillName(options.skillName) })}
+            className="w-full rounded border border-slate-300 px-3 py-2 text-sm"
+          />
+          <span className="mt-1 block text-xs text-slate-500">{t('skillNameDesc')}</span>
+        </Field>
+        <Toggle
+          label={t('skillMirrorAgents')}
+          description={t('skillMirrorAgentsDesc')}
+          checked={options.skillMirrorAgents}
+          onChange={(v) => setOptions({ ...options, skillMirrorAgents: v })}
+        />
       </section>
 
       <section className="mb-10 rounded-lg border border-slate-200 bg-white p-6 shadow-sm">

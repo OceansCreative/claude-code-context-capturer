@@ -6,6 +6,13 @@ The project follows [Semantic Versioning](https://semver.org/).
 
 ---
 
+## Unreleased
+
+- **New:** Agent Skill output mode. Link a project folder once; each capture is saved to `.claude/skills/<name>/references/<slug>.md` and `SKILL.md` is regenerated as an index (Agent Skills frontmatter with a generated description, plus a newest-first list of references). The user's own edits to `SKILL.md` are kept: only the marked index block is replaced, and the description only while it is still the generated one. Optional mirror to `.agents/skills/`. Re-captures of the same claude.ai conversation replace the earlier reference.
+- **New:** Capture inventory. "Review captures" on each linked context file lists the entries this extension appended (date, source, tokens) and can remove them or move them into the Agent Skill. Entries are re-matched against the file's current text before any change, so an edit in between can't remove the wrong block; hand-written text is never touched.
+- **New:** On-device summary in the preview window via Chrome's built-in Summarizer API (key points, frontmatter and footer kept, undoable). Shown only where the API is available.
+- **Changed:** Budget warnings now point to the capture inventory and Agent Skill mode instead of MCP-store mode.
+
 ## v1.8.0 — Review prompt + uninstall survey
 
 - **New:** One-time review card in the popup after five successful captures, offering "Write a review" (Chrome Web Store) and "Report an issue / idea" (GitHub) side by side, plus "Don't show again". Any choice retires the card. The counter lives in `chrome.storage.local`; nothing is sent.

@@ -70,6 +70,12 @@ When you capture a page that has no site-specific parser, and the "Prefer the si
 
 You can verify this by inspecting the source: `src/content/parsers/markdown-source.ts` in this repository.
 
+## Agent Skill output, capture inventory and on-device summary (v1.9.0+)
+
+- **Agent Skill output.** If you choose this output mode, you pick a project folder and the extension writes captures into `.claude/skills/<name>/` (and optionally `.agents/skills/<name>/`) inside it, and reads the files there to rebuild `SKILL.md`. The folder handle is stored locally in IndexedDB. Nothing is sent anywhere.
+- **Capture inventory.** When you open "Review captures", the extension reads the linked context file to list the captures it wrote, and rewrites the file only when you remove or move entries. This happens locally.
+- **On-device summary.** "Summarize on-device" uses Chrome's built-in Summarizer API. The text is processed by a model running on your device; the extension does not send it to any server. The first use may make Chrome download the model from Google, as part of Chrome itself.
+
 ## Review prompt and uninstall survey (v1.8.0+)
 
 - **Review prompt.** After five successful captures, the popup shows a one-time card with links to the Chrome Web Store review page and to the project's GitHub issues. The capture count and your answer are stored only in `chrome.storage.local` on your device and are never sent anywhere. Clicking a link simply opens that page in a new tab.

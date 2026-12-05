@@ -27,6 +27,8 @@ const sampleOptions: UserOptions = {
   previewBeforeWrite: true,
   preferMarkdownSource: true,
   contextFileTokenBudget: 8000,
+  skillName: 'web-references',
+  skillMirrorAgents: false,
 };
 
 describe('preview-stage', () => {

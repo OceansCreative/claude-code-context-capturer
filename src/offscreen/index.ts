@@ -1,4 +1,5 @@
-import { getRoute, getMcpDir } from '@/shared/handle-store';
+import { getRoute, getMcpDir, getSkillProjectDir } from '@/shared/handle-store';
+import { writeSkillFileset } from '@/shared/skill-writer';
 import { buildAppendBlock } from '@/shared/file-appender';
 import { classifyAppendResult } from '@/shared/append-result';
 import { estimateTokens } from '@/shared/context-budget';
@@ -8,6 +9,7 @@ import type {
   OffscreenClipboardResult,
   OffscreenMcpStoreResult,
   OffscreenMessage,
+  OffscreenSkillResult,
 } from '@/shared/types';
 
 /**
@@ -45,6 +47,10 @@ chrome.runtime.onMessage.addListener((message: unknown, _sender, sendResponse) =
   }
   if (message.type === 'WRITE_MCP_FILESET') {
     void writeMcpFileset(message.cleanupPrefix, message.files).then(sendResponse);
+    return true; // async response
+  }
+  if (message.type === 'WRITE_SKILL_FILESET') {
+    void writeSkill(message).then(sendResponse);
     return true; // async response
   }
   if (message.type === 'WRITE_TO_CLIPBOARD') {
@@ -237,6 +243,42 @@ async function removeSlugFiles(
       // Best-effort: a file we couldn't remove will simply be overwritten if
       // it's part of the new set, or left behind otherwise.
     }
+  }
+}
+
+/** v1.9.0+: write a capture into the linked project's Agent Skill folder. */
+async function writeSkill(
+  message: Extract<OffscreenMessage, { type: 'WRITE_SKILL_FILESET' }>
+): Promise<OffscreenSkillResult> {
+  const dir = await getSkillProjectDir();
+  if (!dir) {
+    return {
+      ok: false,
+      reason: 'no-handle',
+      message: 'No project folder is linked for skill mode. Link one in the options page.',
+    };
+  }
+  if ((await dir.queryPermission({ mode: 'readwrite' })) !== 'granted') {
+    return {
+      ok: false,
+      reason: 'permission-denied',
+      message: 'Re-link the skill project folder from the options page to grant write access.',
+    };
+  }
+  try {
+    const result = await writeSkillFileset(dir, {
+      skillName: message.skillName,
+      cleanupPrefix: message.cleanupPrefix,
+      files: message.files,
+      mirrorAgents: message.mirrorAgents,
+    });
+    return { ok: true, ...result };
+  } catch (err) {
+    return {
+      ok: false,
+      reason: 'write-failed',
+      message: err instanceof Error ? err.message : String(err),
+    };
   }
 }
 

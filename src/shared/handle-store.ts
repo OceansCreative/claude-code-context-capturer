@@ -14,6 +14,7 @@ const STORE_KV = 'kv';
 const STORE_ROUTES = 'routes';
 const LEGACY_KEY = 'claudeMdHandle';
 const MCP_DIR_KEY = 'mcpContextsDir';
+const SKILL_PROJECT_DIR_KEY = 'skillProjectDir';
 
 function openDb(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
@@ -146,6 +147,24 @@ export async function getMcpDir(): Promise<FileSystemDirectoryHandle | undefined
 /** Forget the linked MCP contexts directory. */
 export async function clearMcpDir(): Promise<void> {
   await tx(STORE_KV, 'readwrite', (s) => s.delete(MCP_DIR_KEY));
+}
+
+/**
+ * v1.9.0+: the project folder that `skill` output mode writes into
+ * (`<project>/.claude/skills/<name>/…`).
+ */
+export async function saveSkillProjectDir(handle: FileSystemDirectoryHandle): Promise<void> {
+  await tx(STORE_KV, 'readwrite', (s) => s.put(handle, SKILL_PROJECT_DIR_KEY));
+}
+
+export async function getSkillProjectDir(): Promise<FileSystemDirectoryHandle | undefined> {
+  return tx<FileSystemDirectoryHandle | undefined>(STORE_KV, 'readonly', (s) =>
+    s.get(SKILL_PROJECT_DIR_KEY)
+  );
+}
+
+export async function clearSkillProjectDir(): Promise<void> {
+  await tx(STORE_KV, 'readwrite', (s) => s.delete(SKILL_PROJECT_DIR_KEY));
 }
 
 /**
