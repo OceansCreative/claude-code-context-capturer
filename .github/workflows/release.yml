@@ -107,3 +107,14 @@ jobs:
             --target "$SHA" \
             --title "${{ steps.notes.outputs.title }}" \
             --notes-file body.md
+
+      # Upload the same zip to the Chrome Web Store and submit it for review.
+      # No-op (with a notice) until the CWS_SERVICE_ACCOUNT_JSON secret exists —
+      # setup steps: docs/WEB_STORE_UPDATE.md → "Automatic submission".
+      - name: Submit to Chrome Web Store
+        if: steps.check.outputs.skip == 'false'
+        env:
+          CWS_SERVICE_ACCOUNT_JSON: ${{ secrets.CWS_SERVICE_ACCOUNT_JSON }}
+          CWS_PUBLISHER_ID: ${{ secrets.CWS_PUBLISHER_ID }}
+          CWS_PUBLISH_TYPE: ${{ vars.CWS_PUBLISH_TYPE || 'DEFAULT_PUBLISH' }}
+        run: node scripts/cws-publish.mjs "$ZIP"

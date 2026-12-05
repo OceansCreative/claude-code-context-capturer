@@ -113,6 +113,8 @@ unzip -p "$HOME/Desktop/claude-code-context-capturer-vX.Y.Z.zip" manifest.json |
 > GitHub Release with the `## vX.Y.Z — …` section of `CHANGELOG.md` as notes.
 > So: make sure CHANGELOG has that section (with permissions + test-count lines),
 > push main, then verify with `gh api repos/OceansCreative/claude-code-context-capturer/releases/tags/vX.Y.Z`.
+> The same workflow then uploads the zip to the Chrome Web Store and submits it for review
+> (scripts/cws-publish.mjs, once the CWS_* secrets exist — see docs/WEB_STORE_UPDATE.md → "Automatic submission").
 > Only fall back to the manual steps below if the workflow fails.
 
 ### 7. Push main (do NOT tag yet)

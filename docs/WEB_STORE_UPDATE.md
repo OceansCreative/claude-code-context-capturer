@@ -100,3 +100,39 @@ permissions justification の文面は `STORE_LISTING.md` を常に同期して�
 - 店頭の「最終更新日」が新しい日付に変わってるか
 - `chrome://extensions/` で自分の拡張のバージョンが上がってるか
 - ダッシュボード左サイドバー「アナリティクス → インストール数」で `vX.Y.Z` のユーザーが増え始めているか（数日かかる）
+
+---
+
+## Automatic submission（自動提出, v1.7.0+）
+
+`main` へのバージョンアップ push → CI 成功 → `.github/workflows/release.yml` が GitHub Release を作成し、**同じ zip を Chrome Web Store API v2 でアップロードして審査に提出**します（`scripts/cws-publish.mjs`）。下記の初回セットアップが済むまでは、提出ステップは notice を出してスキップされるだけです（リリース自体は従来どおり作られます）。
+
+> API で変わるのは**パッケージ（zip）だけ**です。説明文・スクリーンショット・プロモーションタイルは従来どおりダッシュボードで編集してください。掲載情報も変える回は、**先にダッシュボードで掲載情報を編集してから** zip を提出（または手動ワークフローを実行）すると、同じ審査にまとめられます。
+
+### 初回セットアップ（1 回だけ）
+
+1. **Google Cloud でサービスアカウントを作る**
+   1. https://console.cloud.google.com/ でプロジェクトを作成（既存でも可）
+   2. 「API とサービス」→「ライブラリ」で **Chrome Web Store API** を有効化
+   3. 「IAM と管理」→「サービスアカウント」→ 作成（ロールの付与は不要）
+   4. 作成したアカウント →「鍵」→「鍵を追加」→「JSON」で鍵ファイルをダウンロード
+2. **Chrome Web Store にサービスアカウントを登録する**
+   1. https://chrome.google.com/webstore/devconsole/ →「アカウント」
+   2. サービスアカウントの欄に、上で作ったアカウントのメールアドレス（`…@….iam.gserviceaccount.com`）を追加
+3. **Publisher ID を控える** — ダッシュボードで拡張機能を開いたときの URL `https://chrome.google.com/webstore/devconsole/<Publisher ID>/<拡張機能 ID>/…` の 1 つ目の ID
+4. **GitHub に登録する** — リポジトリの Settings → Secrets and variables → Actions
+   - Secret `CWS_SERVICE_ACCOUNT_JSON`：ダウンロードした JSON ファイルの**中身全体**
+   - Secret `CWS_PUBLISHER_ID`：手順 3 の Publisher ID
+   - （任意）Variable `CWS_PUBLISH_TYPE`：`STAGED_PUBLISH` にすると「審査通過後、ダッシュボードで公開ボタンを押すまで公開しない」。未設定なら審査通過後に自動公開（`DEFAULT_PUBLISH`）
+   - 鍵ファイルは登録後にローカルから削除してください
+5. **接続確認** — Actions →「Chrome Web Store submit」→ Run workflow（`tag`: 最新タグ、`dry_run`: オン）。成功すれば認証と権限は OK（拡張機能の現在の状態がジョブサマリーに出ます）
+
+### 既存リリースを提出する / 失敗した提出をやり直す
+
+Actions →「Chrome Web Store submit」→ Run workflow で `tag`（例 `v1.7.0`）を指定し、`dry_run` を**オフ**にして実行。GitHub Release に添付された zip をそのまま提出します。
+
+### うまくいかないとき
+
+- `Token request failed` → JSON の中身が正しく貼られているか、Chrome Web Store API が有効か
+- HTTP 401 / 403 → サービスアカウントのメールがダッシュボードの「アカウント」に登録されているか、Publisher ID が正しいか
+- 審査中のアイテムがあると提出が拒否されることがあります → 審査完了を待つか、ダッシュボードで提出を取り消してから再実行
