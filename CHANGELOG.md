@@ -6,7 +6,7 @@ The project follows [Semantic Versioning](https://semver.org/).
 
 ---
 
-## Unreleased
+## v1.8.0 — Review prompt + uninstall survey
 
 - **New:** One-time review card in the popup after five successful captures, offering "Write a review" (Chrome Web Store) and "Report an issue / idea" (GitHub) side by side, plus "Don't show again". Any choice retires the card. The counter lives in `chrome.storage.local`; nothing is sent.
 - **New:** Uninstall survey. Removing the extension opens a short GitHub issue form (`.github/ISSUE_TEMPLATE/uninstall-feedback.yml`) asking why, with only the extension version pre-filled.
