@@ -223,5 +223,10 @@
   "badgeNearBudget": {"message": "予算間近"},
   "previewTargetSize": {"message": "$FILE$: 約 $BEFORE$ → 約 $AFTER$ トークン", "placeholders": {"file": {"content": "$1", "example": "CLAUDE.md"}, "before": {"content": "$2", "example": "6.1k"}, "after": {"content": "$3", "example": "7.4k"}}},
   "previewOverBudget": {"message": "この書き込みでコンテキストファイルがトークン予算（約 $BUDGET$）を超えます。エージェントが毎セッション読み込むため、キャプチャを削るか、参考資料は MCP ストアモードで保存することをおすすめします。", "placeholders": {"budget": {"content": "$1", "example": "8k"}}},
-  "confirmCreateNewFile": {"message": "新しいファイルを作成します（推奨名: $NAME$）。既存のファイルを選ぶと、ブラウザがそのファイルを空のファイルで置き換えます（内容が消えます）。既存のファイルを使う場合は「+ ルートを追加」/「+ 既存のファイルをリンク」を使ってください。\n\n続けますか？", "placeholders": {"name": {"content": "$1", "example": "AGENTS.md"}}}
+  "confirmCreateNewFile": {"message": "新しいファイルを作成します（推奨名: $NAME$）。既存のファイルを選ぶと、ブラウザがそのファイルを空のファイルで置き換えます（内容が消えます）。既存のファイルを使う場合は「+ ルートを追加」/「+ 既存のファイルをリンク」を使ってください。\n\n続けますか？", "placeholders": {"name": {"content": "$1", "example": "AGENTS.md"}}},
+  "reviewPromptTitle": { "message": "Context Capturer は役に立っていますか？" },
+  "reviewPromptBody": { "message": "Chrome ウェブストアに短いレビューを書いていただけると、他の開発者が見つけやすくなります。不具合や要望は GitHub へどうぞ。" },
+  "reviewPromptRate": { "message": "レビューを書く" },
+  "reviewPromptFeedback": { "message": "不具合・要望を送る" },
+  "reviewPromptDismiss": { "message": "今後表示しない" }
 }

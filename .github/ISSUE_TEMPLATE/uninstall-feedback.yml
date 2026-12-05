@@ -1,0 +1,33 @@
+name: Uninstall feedback / アンインストール理由
+description: Sorry to see you go — tell us why in 30 seconds. / 30 秒で理由を教えてください。
+title: "[Uninstall] "
+labels: [uninstall-feedback]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for trying Claude Code Context Capturer. Your answer is public on GitHub, so please don't include private information.
+        お試しいただきありがとうございました。回答は GitHub 上で公開されるため、個人情報は書かないでください。
+  - type: dropdown
+    id: reason
+    attributes:
+      label: Main reason / 主な理由
+      options:
+        - Setup was confusing (linking a file) / 初期設定（ファイルのリンク）が分かりにくかった
+        - Captures didn't work on the sites I use / 使いたいサイトでうまく取り込めなかった
+        - Output quality wasn't good enough / 出力の品質が不十分だった
+        - I don't need it anymore / 必要なくなった
+        - Switched to another tool / 別のツールに乗り換えた
+        - Just trying it out / 試しに入れただけ
+        - Other / その他
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Anything else? / 補足（任意）
+      description: What would have made you keep it? / どうなっていれば使い続けましたか？
+  - type: input
+    id: version
+    attributes:
+      label: Extension version / バージョン

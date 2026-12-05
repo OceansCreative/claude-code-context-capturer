@@ -223,5 +223,10 @@
   "badgeNearBudget": {"message": "near budget"},
   "previewTargetSize": {"message": "$FILE$: ~$BEFORE$ → ~$AFTER$ tokens", "placeholders": {"file": {"content": "$1", "example": "CLAUDE.md"}, "before": {"content": "$2", "example": "6.1k"}, "after": {"content": "$3", "example": "7.4k"}}},
   "previewOverBudget": {"message": "This write takes a context file past the ~$BUDGET$-token budget. Agents load it every session — trim the capture, or switch to MCP store mode for reference material.", "placeholders": {"budget": {"content": "$1", "example": "8k"}}},
-  "confirmCreateNewFile": {"message": "This creates a NEW file (suggested name: $NAME$). If you pick a file that already exists, the browser will REPLACE it with an empty file. To use a file you already have, choose \"+ Add route\" / \"+ Link existing file\" instead.\n\nContinue?", "placeholders": {"name": {"content": "$1", "example": "AGENTS.md"}}}
+  "confirmCreateNewFile": {"message": "This creates a NEW file (suggested name: $NAME$). If you pick a file that already exists, the browser will REPLACE it with an empty file. To use a file you already have, choose \"+ Add route\" / \"+ Link existing file\" instead.\n\nContinue?", "placeholders": {"name": {"content": "$1", "example": "AGENTS.md"}}},
+  "reviewPromptTitle": { "message": "Is Context Capturer useful to you?" },
+  "reviewPromptBody": { "message": "A short review on the Chrome Web Store helps other developers find it. Problems or ideas? Tell us on GitHub." },
+  "reviewPromptRate": { "message": "Write a review" },
+  "reviewPromptFeedback": { "message": "Report an issue / idea" },
+  "reviewPromptDismiss": { "message": "Don't show again" }
 }

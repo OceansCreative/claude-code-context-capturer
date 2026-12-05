@@ -13,6 +13,7 @@ import { buildContextSlug, dedupePrefix } from '@/shared/slug';
 import { buildArtifactFiles } from '@/shared/artifact-file';
 import { t } from '@/shared/i18n';
 import { budgetWarning } from '@/shared/budget-warning';
+import { buildUninstallSurveyUrl, recordSuccessfulCapture } from '@/shared/feedback';
 import type {
   CapturedContext,
   OffscreenAppendResult,
@@ -56,6 +57,15 @@ chrome.runtime.onInstalled.addListener((details) => {
       contexts: ['selection'],
     });
   });
+
+  // v1.8.0+: open a short "why did you uninstall?" form on removal. Set on
+  // install AND update so existing users get it too. The browser only opens
+  // the page; the extension sends nothing.
+  void Promise.resolve(
+    chrome.runtime.setUninstallURL(
+      buildUninstallSurveyUrl(chrome.runtime.getManifest().version)
+    )
+  ).catch(() => undefined);
 
   // First install ONLY (not update / reload / browser restart): open the
   // options page with ?welcome=1 so the first-run onboarding checklist walks
@@ -324,6 +334,8 @@ async function notifyDelivery(
     );
     return undefined;
   }
+  // v1.8.0+: count fully successful captures for the one-time review card.
+  await recordSuccessfulCapture().catch(() => undefined);
   // v1.7.0+: the write landed, but a context file has outgrown its budget.
   // Not an error — tell the user (popup / preview) and flag the badge.
   const warning = budgetWarning(outcome.sizes ?? [], options.contextFileTokenBudget);

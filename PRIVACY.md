@@ -70,6 +70,11 @@ When you capture a page that has no site-specific parser, and the "Prefer the si
 
 You can verify this by inspecting the source: `src/content/parsers/markdown-source.ts` in this repository.
 
+## Review prompt and uninstall survey (v1.8.0+)
+
+- **Review prompt.** After five successful captures, the popup shows a one-time card with links to the Chrome Web Store review page and to the project's GitHub issues. The capture count and your answer are stored only in `chrome.storage.local` on your device and are never sent anywhere. Clicking a link simply opens that page in a new tab.
+- **Uninstall survey.** When you remove the extension, Chrome opens a short GitHub issue form asking why. The extension itself sends nothing: the only information in the page address is the extension's version number. Filling in the form is optional, and anything you submit there is posted publicly on GitHub under GitHub's own privacy policy.
+
 ## MCP server (v0.5.0+)
 
 If you enable the MCP store mode, the extension also runs a small Model Context Protocol server that lets Claude Code (or any MCP-aware agent) pull captures on demand instead of you having to paste them. Privacy specifics:

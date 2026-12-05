@@ -9,6 +9,14 @@ import {
   outputModeIncludesBuffer,
 } from '@/shared/recent-captures';
 import { t } from '@/shared/i18n';
+import {
+  FEEDBACK_URL,
+  STORE_REVIEW_URL,
+  answerReviewPrompt,
+  loadReviewPromptState,
+  shouldShowReviewPrompt,
+  type ReviewPromptStatus,
+} from '@/shared/feedback';
 
 /** How many recent captures the popup surfaces. */
 const RECENT_LIMIT = 5;
@@ -56,6 +64,8 @@ export default function App() {
   // against the loaded routes once they arrive.
   const [routeOverride, setRouteOverride] = useState<string>(readStoredRouteOverride);
   const [isClaudeAi, setIsClaudeAi] = useState(false);
+  // v1.8.0+: one-time review card after a few successful captures.
+  const [showReviewPrompt, setShowReviewPrompt] = useState(false);
   // Transient per-row feedback for the re-copy button.
   const [copyFeedback, setCopyFeedback] = useState<{
     id: string;
@@ -67,7 +77,24 @@ export default function App() {
     void loadOptions().then(setOptions);
     void loadRoutes();
     void detectClaudeAi();
+    void refreshReviewPrompt();
   }, []);
+
+  async function refreshReviewPrompt() {
+    try {
+      setShowReviewPrompt(shouldShowReviewPrompt(await loadReviewPromptState()));
+    } catch {
+      setShowReviewPrompt(false);
+    }
+  }
+
+  /** Any button retires the card for good; the two links open a new tab. */
+  async function answerReview(status: Exclude<ReviewPromptStatus, 'pending'>) {
+    setShowReviewPrompt(false);
+    await answerReviewPrompt(status);
+    if (status === 'reviewed') await chrome.tabs.create({ url: STORE_REVIEW_URL });
+    if (status === 'feedback') await chrome.tabs.create({ url: FEEDBACK_URL });
+  }
 
   async function refreshBuffer() {
     const entries = await readBuffer();
@@ -134,6 +161,7 @@ export default function App() {
       } else {
         setStatus('success');
         await refreshBuffer();
+        void refreshReviewPrompt();
         if (response.type === 'CAPTURE_RESULT' && response.warning) {
           // Keep the warning visible; the user dismisses it by closing the popup.
           setWarningMessage(response.warning);
@@ -321,6 +349,39 @@ export default function App() {
             </button>
           )}
         </div>
+      )}
+
+      {showReviewPrompt && (
+        <section
+          aria-label={t('reviewPromptTitle')}
+          className="mt-3 rounded border border-slate-200 bg-slate-50 p-2.5 text-xs text-slate-700"
+        >
+          <p className="font-medium text-slate-900">{t('reviewPromptTitle')}</p>
+          <p className="mt-0.5 text-[11px] text-slate-500">{t('reviewPromptBody')}</p>
+          <div className="mt-2 flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => void answerReview('reviewed')}
+              className="rounded bg-slate-900 px-2 py-1 text-[11px] font-medium text-white hover:bg-slate-700"
+            >
+              {t('reviewPromptRate')}
+            </button>
+            <button
+              type="button"
+              onClick={() => void answerReview('feedback')}
+              className="rounded border border-slate-300 bg-white px-2 py-1 text-[11px] text-slate-700 hover:bg-slate-100"
+            >
+              {t('reviewPromptFeedback')}
+            </button>
+            <button
+              type="button"
+              onClick={() => void answerReview('dismissed')}
+              className="ml-auto text-[11px] text-slate-400 underline hover:text-slate-600"
+            >
+              {t('reviewPromptDismiss')}
+            </button>
+          </div>
+        </section>
       )}
 
       <section className="mt-4 border-t border-slate-200 pt-3">

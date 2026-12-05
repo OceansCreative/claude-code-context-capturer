@@ -6,6 +6,11 @@ The project follows [Semantic Versioning](https://semver.org/).
 
 ---
 
+## Unreleased
+
+- **New:** One-time review card in the popup after five successful captures, offering "Write a review" (Chrome Web Store) and "Report an issue / idea" (GitHub) side by side, plus "Don't show again". Any choice retires the card. The counter lives in `chrome.storage.local`; nothing is sent.
+- **New:** Uninstall survey. Removing the extension opens a short GitHub issue form (`.github/ISSUE_TEMPLATE/uninstall-feedback.yml`) asking why, with only the extension version pre-filled.
+
 ## v1.7.0 — AGENTS.md presets + context-bloat guard + llms.txt Markdown sources
 
 - **New:** Create a new context file from a preset in Options — `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `copilot-instructions.md`, or a Cursor `.cursor/rules/*.mdc` rule (seeded with Cursor's required frontmatter as an agent-requested `alwaysApply: false` rule). Available both for new routes and as an extra file on an existing route. A confirm step warns that choosing an existing file in the save dialog replaces it (the browser truncates it) and points to "Link existing file" instead. The "link existing file" picker now offers agent rule files (`.mdc`, `.cursorrules`, `.windsurfrules`, `.clinerules`) directly.
