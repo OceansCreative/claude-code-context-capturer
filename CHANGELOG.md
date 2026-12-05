@@ -6,7 +6,7 @@ The project follows [Semantic Versioning](https://semver.org/).
 
 ---
 
-## Unreleased
+## v1.9.0 — Agent Skill output, capture inventory, on-device summary
 
 - **New:** Agent Skill output mode. Link a project folder once; each capture is saved to `.claude/skills/<name>/references/<slug>.md` and `SKILL.md` is regenerated as an index (Agent Skills frontmatter with a generated description, plus a newest-first list of references). The user's own edits to `SKILL.md` are kept: only the marked index block is replaced, and the description only while it is still the generated one. Optional mirror to `.agents/skills/`. Re-captures of the same claude.ai conversation replace the earlier reference.
 - **New:** Capture inventory. "Review captures" on each linked context file lists the entries this extension appended (date, source, tokens) and can remove them or move them into the Agent Skill. Entries are re-matched against the file's current text before any change, so an edit in between can't remove the wrong block; hand-written text is never touched.
