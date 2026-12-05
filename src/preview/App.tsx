@@ -357,7 +357,7 @@ export default function App() {
                   title={t('summaryButtonHint')}
                   className="rounded border border-violet-300 bg-violet-50 px-2 py-1 font-medium text-violet-800 hover:bg-violet-100 disabled:opacity-60"
                 >
-                  ✦ {t('summaryButton')}
+                  {t('summaryButton')}
                 </button>
               )}
             </div>

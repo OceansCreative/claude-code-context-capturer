@@ -1,13 +1,13 @@
 name: Uninstall feedback / アンインストール理由
-description: Sorry to see you go — tell us why in 30 seconds. / 30 秒で理由を教えてください。
+description: Please tell us why you uninstalled the extension (about 30 seconds). / アンインストールの理由をお聞かせください（30 秒ほどで回答できます）。
 title: "[Uninstall] "
 labels: [uninstall-feedback]
 body:
   - type: markdown
     attributes:
       value: |
-        Thanks for trying Claude Code Context Capturer. Your answer is public on GitHub, so please don't include private information.
-        お試しいただきありがとうございました。回答は GitHub 上で公開されるため、個人情報は書かないでください。
+        Thank you for using Claude Code Context Capturer. Responses are published on GitHub, so please do not include personal information.
+        ご利用いただきありがとうございました。回答は GitHub 上で公開されるため、個人情報は記入しないでください。
   - type: dropdown
     id: reason
     attributes:
@@ -25,8 +25,8 @@ body:
   - type: textarea
     id: details
     attributes:
-      label: Anything else? / 補足（任意）
-      description: What would have made you keep it? / どうなっていれば使い続けましたか？
+      label: Additional comments (optional) / 補足（任意）
+      description: What would have made you continue using it? / どのような点が改善されれば、継続して利用されましたか？
   - type: input
     id: version
     attributes:

@@ -18,10 +18,10 @@ Turn web pages and AI chats into clean Markdown and append them to your coding a
 ## Store listing — detailed description (English)
 
 ```
-Claude Code Context Capturer turns the page you're reading into clean Markdown and appends it to your project's context file, so your coding agent knows what you just researched.
+Claude Code Context Capturer converts the current web page into clean Markdown and appends it to your project's context file, so that your coding agent can use the information you have researched.
 
-Why it helps
-Pasting a URL into an AI agent often isn't enough: many pages can't be fetched, and copy-paste drags in menus, ads and footers. This extension extracts just the content, adds a short header with the source URL and date, and writes it straight into the file your agent already reads.
+Background
+Passing a URL to an AI agent is often not enough: many pages cannot be fetched, and copying and pasting also brings in menus, ads and footers. This extension extracts only the main content, adds a short header with the source URL and date, and writes it directly into the file your agent reads.
 
 How it works
 1. Link a context file once (CLAUDE.md, AGENTS.md, a Cursor rule, and so on), or create a new one from the options page.
@@ -31,10 +31,10 @@ How it works
 What it captures
 Articles and documentation, technical Q&A and discussion threads, code snippets, research papers, video transcripts, and your own AI chat conversations. Sites with dedicated support keep their structure (code blocks with language, nested replies, tables); everything else goes through a general-purpose article extractor. When a documentation site publishes its own Markdown version for AI tools, that version is used as-is.
 
-Keep context lean
+Context size management
 Context files are loaded into every agent session, so size matters. The extension shows each file's estimated token count, previews the before/after size, and warns when a file grows past your budget. Reference material can instead be saved as an Agent Skill, which agents open only when a task needs it, and a review screen lets you remove old captures or move them into that skill. Long pages can be condensed to key points with Chrome's on-device AI before they are written.
 
-Other conveniences
+Additional features
 • Preview and trim before writing
 • Capture only the selected text
 • Buffer several captures and export them together
@@ -46,7 +46,7 @@ Keyboard shortcuts
 • Ctrl+Shift+K (Cmd+Shift+K on macOS): capture selection
 
 Privacy
-Everything runs locally in your browser. There is no telemetry, no analytics and no server of ours. File access stays on your device. The project is open source under the MIT license.
+Everything runs locally in your browser. There is no telemetry, no analytics and no external server operated by the developer. File access stays on your device. The project is open source under the MIT license.
 
 Source code: https://github.com/OceansCreative/claude-code-context-capturer
 ```
@@ -54,32 +54,32 @@ Source code: https://github.com/OceansCreative/claude-code-context-capturer
 ## Store listing — detailed description (Japanese)
 
 ```
-Claude Code Context Capturer は、いま読んでいる Web ページをきれいな Markdown に変換し、プロジェクトのコンテキストファイルへ追記する拡張機能です。調べた内容を、そのままコーディングエージェントに伝えられます。
+Claude Code Context Capturer は、表示中の Web ページを整形済みの Markdown に変換し、プロジェクトのコンテキストファイルへ追記する拡張機能です。調査した内容を、そのままコーディングエージェントに渡せます。
 
-こんなときに
+背景
 URL を渡すだけではエージェントがページを読めないことがあり、コピー&ペーストではメニューや広告まで混ざります。この拡張機能は本文だけを抽出し、出典 URL と日時を添えて、エージェントが読むファイルに直接書き込みます。
 
 使い方
 1. コンテキストファイル(CLAUDE.md、AGENTS.md、Cursor のルールなど)を一度リンクするか、設定画面から新規作成します。
-2. ツールバーのボタン、キーボードショートカット、右クリックメニューのいずれかでキャプチャ。
+2. ツールバーのボタン、キーボードショートカット、右クリックメニューのいずれかでキャプチャします。
 3. Markdown が適切なファイルに追記されます。URL パターンでプロジェクトごとに振り分けられ、1 回のキャプチャで複数エージェント用のファイルを同時に更新できます。
 
 キャプチャできるもの
 記事や技術ドキュメント、Q&A やディスカッションのスレッド、コードスニペット、論文、動画の文字起こし、AI チャットの会話。専用対応のあるサイトでは構造(言語付きコードブロック、返信のネスト、表)を保ち、それ以外は汎用の本文抽出で処理します。ドキュメントサイトが AI 向けに Markdown 版を公開している場合は、それをそのまま取り込みます。
 
-コンテキストを軽く保つ
+コンテキストサイズの管理
 コンテキストファイルはエージェントの毎セッションに読み込まれるため、サイズが重要です。各ファイルの推定トークン数、書き込み前後のサイズを表示し、予算を超えると警告します。参考資料は Agent Skill として保存でき、エージェントは必要なときだけ開きます。棚卸し画面では、古いキャプチャを削除したりスキルへ移したりできます。長いページは、書き込む前に Chrome の端末内 AI で要点に絞れます。
 
-その他
+その他の機能
 • 書き込み前にプレビューして不要部分を削除
 • 選択したテキストだけをキャプチャ
-• 複数のキャプチャを溜めてまとめてエクスポート
+• 複数のキャプチャを保存し、まとめてエクスポート
 • 同じ会話を再キャプチャすると重複せず上書き更新
-• 英語・日本語 UI
+• 英語・日本語の UI に対応
 
 キーボードショートカット
-• Ctrl+Shift+L(macOS: Cmd+Shift+L) — ページをキャプチャ
-• Ctrl+Shift+K(macOS: Cmd+Shift+K) — 選択範囲をキャプチャ
+• Ctrl+Shift+L(macOS: Cmd+Shift+L): ページをキャプチャ
+• Ctrl+Shift+K(macOS: Cmd+Shift+K): 選択範囲をキャプチャ
 
 プライバシー
 処理はすべてブラウザ内で完結します。テレメトリ、アナリティクス、独自サーバーへの送信は一切ありません。ファイルへのアクセスは端末内にとどまります。MIT ライセンスのオープンソースです。
