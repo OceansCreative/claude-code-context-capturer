@@ -34,7 +34,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: ${{ env.SHA }}
           fetch-depth: 0
@@ -80,10 +80,10 @@ jobs:
           tail -n +2 release-notes.md > body.md
           echo "title=$TITLE" >> "$GITHUB_OUTPUT"
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         if: steps.check.outputs.skip == 'false'
         with:
-          node-version: '20'
+          node-version: '22'
           cache: 'npm'
 
       - name: Build
