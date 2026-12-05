@@ -3,6 +3,7 @@ export default {
   content: [
     './src/popup/**/*.{ts,tsx,html}',
     './src/options/**/*.{ts,tsx,html}',
+    './src/preview/**/*.{ts,tsx,html}',
   ],
   theme: {
     extend: {
