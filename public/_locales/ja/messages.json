@@ -98,7 +98,7 @@
   "routesTitle": { "message": "コンテキストファイルのルート" },
   "addRoute": { "message": "+ ルートを追加" },
   "routesHelp": {
-    "message": "各キャプチャは、URL パターンが最初にマッチしたルートに追記されます。マッチしない URL を受け取るには、ルートを default（空パターン）に設定してください。ワイルドカードには * を使います（例: github.com/anthropic/*）。1 つのルートは複数のファイルに書き込めます。AI エージェントが読むファイル（Claude Code なら CLAUDE.md、Codex など AGENTS.md 対応エージェントなら AGENTS.md、Cursor なら .cursorrules や .cursor/rules/*.mdc、Windsurf なら .windsurfrules など）を選び、「+ 別のファイルをリンク」で追加できます。"
+    "message": "各キャプチャは、URL パターンが最初にマッチしたルートに追記されます。マッチしない URL を受け取るには、ルートを default（空パターン）に設定してください。ワイルドカードには * を使います（例: github.com/anthropic/*）。1 つのルートは複数のファイルに書き込めます。AI エージェントが読むファイル（Claude Code なら CLAUDE.md、Codex など AGENTS.md 対応エージェントなら AGENTS.md、Cursor なら .cursorrules や .cursor/rules/*.mdc、Windsurf なら .windsurfrules など）を選び、「+ 既存のファイルをリンク」や「+ 新しいファイルを作成」で追加できます。"
   },
   "routesEmpty": {
     "message": "まだルートがリンクされていません。「リンクした CLAUDE.md ファイルに追記」モードのキャプチャは、少なくとも 1 つ追加するまで失敗します。"

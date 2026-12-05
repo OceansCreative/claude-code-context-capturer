@@ -98,7 +98,7 @@
   "routesTitle": { "message": "Context file routes" },
   "addRoute": { "message": "+ Add route" },
   "routesHelp": {
-    "message": "Each capture is appended to the first route whose URL pattern matches. Mark a route as default (empty pattern) to catch unmatched URLs. Use * as a wildcard, e.g. github.com/anthropic/*. A single route can write to multiple files — pick the one your AI agent reads (CLAUDE.md for Claude Code, AGENTS.md for Codex and other AGENTS.md-aware agents, .cursorrules or .cursor/rules/*.mdc for Cursor, .windsurfrules for Windsurf, etc.) and add others with \"+ Link another file\"."
+    "message": "Each capture is appended to the first route whose URL pattern matches. Mark a route as default (empty pattern) to catch unmatched URLs. Use * as a wildcard, e.g. github.com/anthropic/*. A single route can write to multiple files — pick the one your AI agent reads (CLAUDE.md for Claude Code, AGENTS.md for Codex and other AGENTS.md-aware agents, .cursorrules or .cursor/rules/*.mdc for Cursor, .windsurfrules for Windsurf, etc.) and add others with \"+ Link existing file\" or \"+ Create a new file\"."
   },
   "routesEmpty": {
     "message": "No routes linked yet. Captures with the \"Append to linked CLAUDE.md file\" mode will fail until you add at least one."

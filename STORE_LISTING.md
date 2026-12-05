@@ -41,6 +41,9 @@ What it does:
 • GitHub Gist capture (v1.5.0+) — captures a gist.github.com gist (a page that can hold many files) as a single Markdown document: each file becomes a heading plus a fenced code block, language inferred from the extension. Code files are rebuilt from the rendered highlight table (no network); Markdown/rST files fetch their Raw source for fidelity instead of the rendered HTML, falling back to the rendered view if the Raw link is gone. Description (or first filename) as title, author + created time captured, friendly error when no file content is found, re-capture updates in place
 • Dev.to + Hashnode article capture (v1.6.0+) — captures a developer-blog article as clean Markdown from the server-rendered page, anchored on the schema.org Article JSON-LD (title / author / date / tags) with DOM fallbacks. Dev.to reads #article-body (no extra API call); Hashnode reads the .prose body, scoped to hashnode.dev / hashnode.com only (custom-domain Hashnode blogs fall through to the generic parser). Code blocks keep their language, images become Markdown, tags prefixed with the platform, re-capture updates in place; feed/tag/profile pages are skipped and a missing body surfaces a friendly error
 • Hatena capture (v1.6.0+) — Hatena Blog articles (*.hatenablog.com/.jp, *.hateblo.jp, *.hatenadiary.com/.jp) captured like Zenn/Qiita: title, blog name/author, published date, categories as tags, and the /entry/ body as clean Markdown. Hatena Bookmark entry pages (b.hatena.ne.jp/entry/…) captured as a lightweight discussion: the bookmarked page's title + URL (decoded from the entry URL) plus the public user comments (user, date, stars, tags), capped at 100. Both read the server-rendered DOM only (no API calls), re-capture updates in place, listing/home pages fall through to generic, and missing content surfaces a friendly error. Custom-domain Hatena blogs fall through to generic
+• Create AGENTS.md / Cursor rules in place (v1.7.0+) — create a new CLAUDE.md, AGENTS.md (Codex and other AGENTS.md-aware agents), GEMINI.md, copilot-instructions.md, or a Cursor .cursor/rules/*.mdc rule from the options page and link it in one step. New .mdc rules come with the frontmatter Cursor needs (an agent-requested rule, loaded only when relevant)
+• Context-bloat guard (v1.7.0+) — context files load into every agent session, so each capture costs tokens forever. See each linked file's estimated token size, the before → after size in the preview, and a warning when a capture pushes a file past your budget (default 8,000 tokens) — with a nudge toward on-demand MCP storage
+• Prefer the site's own Markdown (v1.7.0+) — on docs sites that publish a Markdown version for AI (llms.txt convention: <page>.md, /llms.txt, or a text/markdown alternate link), the extension captures that verbatim — code fences, tables and callouts intact — instead of scraping HTML. Same-site requests only; falls back to Readability
 • Site-specific parsers for GitHub, Stack Overflow, Hacker News, X/Twitter, Zenn, Qiita, MDN
 • Generic parser (Mozilla Readability) for everything else
 • Selection mode: capture just what you've highlighted
@@ -93,6 +96,9 @@ Claude Code Context Capturer は、開いている Web ページを Markdown に
 • GitHub Gist キャプチャ (v1.5.0+) — gist.github.com の gist(複数ファイルを含むことがある)を 1 つの Markdown として抽出。各ファイルを見出し＋言語付きコードフェンスで出力し、言語は拡張子から推定。コードは描画済みハイライトテーブルから復元(ネットワーク不要)、Markdown / rST はレンダリング済み HTML ではなく Raw ソースを取得して忠実に再現(取得不可ならレンダリング結果にフォールバック)。説明(なければ先頭ファイル名)をタイトルに、著者と作成日時も取得、ファイル内容が取れないときはフレンドリーなエラー、再キャプチャは上書き更新
 • Dev.to + Hashnode 記事キャプチャ (v1.6.0+) — 開発者ブログの記事を server-rendered ページからクリーンな Markdown で抽出。schema.org の Article JSON-LD(タイトル / 著者 / 公開日 / タグ)を主アンカーに、無ければ DOM へフォールバック。Dev.to は #article-body を解析(追加 API 不要)、Hashnode は .prose 本文を解析し hashnode.dev / hashnode.com のみに限定(カスタムドメインは汎用パーサーにフォールバック)。コードブロックは言語を保持、画像は Markdown 化、タグはプラットフォーム名を prefix、再キャプチャは上書き更新。フィード / タグ / プロフィールページは対象外、本文が取れないときはフレンドリーなエラー
 • Hatena(はてな)キャプチャ (v1.6.0+) — はてなブログの記事(*.hatenablog.com/.jp、*.hateblo.jp、*.hatenadiary.com/.jp)を Zenn / Qiita 同様に抽出(タイトル / ブログ名・著者 / 公開日 / カテゴリをタグ化 / 本文をクリーンな Markdown)。はてなブックマークのエントリーページ(b.hatena.ne.jp/entry/…)は軽量なディスカッションとして抽出: 対象ページのタイトル + URL(エントリー URL からデコード)と公開コメント一覧(ユーザー / 日付 / スター / タグ、最大 100 件)。どちらも描画済み DOM のみ(API 不使用)、再キャプチャは上書き更新、一覧 / トップページは generic にフォールバック、コンテンツが取れないときはフレンドリーなエラー。独自ドメインのはてなブログは generic にフォールバック
+• AGENTS.md / Cursor ルールをその場で作成 (v1.7.0+) — 設定画面から CLAUDE.md・AGENTS.md(Codex など AGENTS.md 対応エージェント)・GEMINI.md・copilot-instructions.md・Cursor の .cursor/rules/*.mdc を新規作成し、そのままリンク。.mdc は Cursor が必要とする frontmatter 付き(関連するときだけ読み込まれるルール)
+• コンテキスト肥大化の警告 (v1.7.0+) — コンテキストファイルはエージェントの毎セッションに読み込まれます。各ファイルの推定トークン数、プレビューでの書き込み前→後のサイズを表示し、予算(既定 8,000 トークン)を超えると警告して MCP ストアモードを提案
+• サイト自身の Markdown 版を優先 (v1.7.0+) — AI 向けに Markdown 版を公開しているドキュメントサイト(llms.txt 方式の <ページ>.md、/llms.txt、text/markdown の alternate リンク)では、HTML を解析せずその Markdown をそのまま取り込み(コードフェンス・表・注記を保持)。同一サイトへのリクエストのみ、なければ Readability にフォールバック
 • GitHub・Stack Overflow・Hacker News・X / Twitter・Zenn・Qiita・MDN のサイト別パーサー
 • その他のサイトは Mozilla Readability で本文抽出
 • 選択範囲モード(テキスト選択時はその部分のみ)
@@ -134,6 +140,8 @@ English (primary), Japanese (secondary)
 The Chrome Web Store requires at least 1 and up to 5 screenshots, **1280×800 or 640×400 px**.
 
 Available (1280×800, ready to upload):
+0. `06-preview-budget-1280x800.png` — **v1.7.0**: preview capturing a docs site's own Markdown (`parser: markdown-source`) with the context-bloat budget warning (CLAUDE.md ~9.4k → ~9.6k tokens over an 8k budget)
+0. `07-routes-presets-1280x800.png` — **v1.7.0**: routes section with per-file token badges (over / near budget) and the "Create new file" presets (CLAUDE.md / AGENTS.md / Cursor rule …)
 1. `05-fanout-routes-1280x800.png` — **multi-agent fan-out route** linking CLAUDE.md + .cursorrules + .windsurfrules with per-file permission badges (the v0.9.0+ differentiator — lead with this)
 2. `01-options-routes-1280x800.png` — the options page routes table
 3. `02-popup.png` — the popup with "Capture page" / "Capture selection"
@@ -163,7 +171,7 @@ When submitting, the Chrome Web Store will ask you to justify each permission. U
 | `scripting` | Required to execute the clipboard write call inside the active tab's context. |
 | `contextMenus` | Required to add "Capture page" and "Capture selection" entries to the right-click menu. |
 | `offscreen` | Required to host a hidden document where File System Access API writes can run (MV3 service workers cannot access FSA directly). |
-| `<all_urls>` host permission | Required so users can capture from any site they visit. The extension does not run automatically — capture only happens when the user explicitly triggers it. |
+| `<all_urls>` host permission | Required so users can capture from any site they visit. The extension does not run automatically — capture only happens when the user explicitly triggers it. On capture, the content script may also fetch the same site's own Markdown version of the page (`<page>.md` / `/llms.txt`, v1.7.0+) — same-origin only, never a third-party server. |
 
 ## Single purpose statement
 

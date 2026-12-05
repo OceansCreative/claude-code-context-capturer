@@ -1,6 +1,6 @@
 # Privacy Policy
 
-Last updated: July 3, 2026
+Last updated: December 5, 2026
 
 ## Overview
 
@@ -17,7 +17,7 @@ The extension does not collect, transmit, sell, or share any of the following:
 - Usage analytics or telemetry
 - Cookies or tracking identifiers
 
-The extension itself does not communicate with any external server. The only outbound network traffic happens **inside the page you are capturing**, and only when you explicitly trigger a capture — see "claude.ai conversation capture" and "YouTube transcript capture" below.
+The extension itself does not communicate with any external server. The only outbound network traffic happens **inside the page you are capturing**, and only when you explicitly trigger a capture — see "claude.ai conversation capture", "YouTube transcript capture" and "Markdown source discovery" below.
 
 ## Data we DO process locally
 
@@ -32,6 +32,7 @@ The extension processes the following on your device only:
 | Linked context-file handles (if you opt into "Append to linked CLAUDE.md file" mode, v0.2.0+; a route can link multiple files such as `.cursorrules` / `.windsurfrules`, v0.9.0+) | Persist the FileSystemFileHandle(s) the user picked so subsequent captures can append to the same file(s) | `IndexedDB` on your device |
 | URL routing rules (v0.3.0+) | Route different sites to different `CLAUDE.md` files | `IndexedDB` on your device |
 | MCP captures directory handle and stored capture files (if you opt into the MCP store mode, v0.5.0+) | Persist captures as individual Markdown files that the bundled MCP server can hand to Claude Code on demand; dedupe keys let re-captures overwrite the right file | `FileSystemDirectoryHandle` in `IndexedDB`; capture files in the directory you picked, on your disk |
+| The contents of your linked context files (v1.7.0+) | Estimate each file's size in tokens so the options page, preview and post-capture notice can warn when a file outgrows your budget | Read on demand from the file you linked; only a number is kept, in memory |
 | Your settings (frontmatter on/off, locale, default mode, etc.) | Persist your preferences | `chrome.storage.sync` on your device, optionally synced via your Chrome account |
 
 None of this data leaves your device through the extension.
@@ -56,6 +57,18 @@ When you capture a video page on `youtube.com` / `youtu.be`:
 - The transcript is processed locally into Markdown, then handled exactly like any other capture (clipboard / buffer / linked file / MCP store). Fetches are capped by a 15-second timeout (v1.0.0+)
 
 You can verify this by inspecting the source: `src/content/parsers/youtube.ts` in this repository.
+
+## Markdown source discovery (v1.7.0+)
+
+When you capture a page that has no site-specific parser, and the "Prefer the site's own Markdown" option is on (the default):
+
+- The extension looks for a clean Markdown version of the page that the **site itself** publishes for AI tools: a `<link rel="alternate" type="text/markdown">` on the page, the same URL with `.md` (or `index.html.md`) appended, or an entry in the site's `/llms.txt`
+- These are plain `GET` requests made **from within the tab you are capturing**, to the **same site** (same origin) — never to a server operated by the extension author or a third party. Alternate links that point to another site are ignored
+- At most a handful of requests per capture, each with a 1.5-second timeout and a 3-second overall limit; nothing is sent in the request body
+- If no Markdown version is found, the page is captured from its HTML exactly as before
+- You can turn this off in Options → "Prefer the site's own Markdown"
+
+You can verify this by inspecting the source: `src/content/parsers/markdown-source.ts` in this repository.
 
 ## MCP server (v0.5.0+)
 
