@@ -107,6 +107,14 @@ Verify the zip's manifest version:
 unzip -p "$HOME/Desktop/claude-code-context-capturer-vX.Y.Z.zip" manifest.json | grep version
 ```
 
+> **Since v1.7.0, steps 8–10 are automated** by `.github/workflows/release.yml`:
+> after CI passes on a main push whose `package.json` version has no tag yet, the
+> workflow tags the CI-verified commit `vX.Y.Z`, builds the zip, and publishes the
+> GitHub Release with the `## vX.Y.Z — …` section of `CHANGELOG.md` as notes.
+> So: make sure CHANGELOG has that section (with permissions + test-count lines),
+> push main, then verify with `gh api repos/OceansCreative/claude-code-context-capturer/releases/tags/vX.Y.Z`.
+> Only fall back to the manual steps below if the workflow fails.
+
 ### 7. Push main (do NOT tag yet)
 
 ```bash

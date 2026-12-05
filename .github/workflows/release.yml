@@ -1,0 +1,109 @@
+name: Release
+
+# Runs after CI succeeds on main. If package.json's version has no tag yet,
+# builds the extension, zips dist/, and publishes a GitHub Release (tag
+# v<version> on the CI-verified commit) with the CHANGELOG section as notes
+# and the zip attached — the same zip you upload to the Chrome Web Store.
+#
+# To release: bump the version in package.json + src/manifest.config.ts, add a
+# "## v<version> — <title>" section to CHANGELOG.md, and push to main.
+# Pushes that don't change the version are no-ops (the tag already exists).
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SHA }}
+          fetch-depth: 0
+
+      - name: Read version
+        id: version
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          MANIFEST_VERSION=$(grep -oE "version: '[0-9]+\.[0-9]+\.[0-9]+'" src/manifest.config.ts | grep -oE "[0-9]+\.[0-9]+\.[0-9]+")
+          if [ "$VERSION" != "$MANIFEST_VERSION" ]; then
+            echo "::error::package.json ($VERSION) and src/manifest.config.ts ($MANIFEST_VERSION) versions differ"
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Skip if already released
+        id: check
+        run: |
+          if git ls-remote --exit-code --tags origin "refs/tags/${{ steps.version.outputs.tag }}" >/dev/null; then
+            echo "Tag ${{ steps.version.outputs.tag }} already exists — nothing to release."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Extract release notes from CHANGELOG
+        if: steps.check.outputs.skip == 'false'
+        id: notes
+        run: |
+          TAG="${{ steps.version.outputs.tag }}"
+          # Section starts at "## vX.Y.Z" and ends before the next "## ".
+          awk -v tag="$TAG" '
+            index($0, "## " tag " ") == 1 || $0 == "## " tag { found=1; print; next }
+            found && /^## / { exit }
+            found { print }
+          ' CHANGELOG.md > release-notes.md
+          if [ ! -s release-notes.md ]; then
+            echo "::error::CHANGELOG.md has no '## $TAG' section — add one before releasing"
+            exit 1
+          fi
+          TITLE=$(head -1 release-notes.md | sed 's/^## //')
+          tail -n +2 release-notes.md > body.md
+          echo "title=$TITLE" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-node@v4
+        if: steps.check.outputs.skip == 'false'
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Build
+        if: steps.check.outputs.skip == 'false'
+        run: |
+          npm ci
+          npm run build
+          grep -q "\"version\": \"${{ steps.version.outputs.version }}\"" dist/manifest.json
+
+      - name: Zip
+        if: steps.check.outputs.skip == 'false'
+        run: |
+          ZIP="claude-code-context-capturer-${{ steps.version.outputs.tag }}.zip"
+          (cd dist && zip -rq "../$ZIP" .)
+          echo "ZIP=$ZIP" >> "$GITHUB_ENV"
+
+      - name: Publish release
+        if: steps.check.outputs.skip == 'false'
+        run: |
+          gh release create "${{ steps.version.outputs.tag }}" "$ZIP" \
+            --target "$SHA" \
+            --title "${{ steps.notes.outputs.title }}" \
+            --notes-file body.md
