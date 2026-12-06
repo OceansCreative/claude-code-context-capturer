@@ -170,19 +170,13 @@
   "onboardingIntro": {
     "message": "次の 3 つの手順で、Web の内容を AI エージェントに渡せるようになります。"
   },
-  "onboardingStep1Title": { "message": "コンテキストファイルをリンク" },
-  "onboardingStep1Desc": {
-    "message": "AI エージェントが読むファイル（CLAUDE.md、.cursorrules など）を指定します。キャプチャはこのファイルに追記されます。MCP コンテキストディレクトリまたは Agent Skill のプロジェクトフォルダをリンクした場合も、この手順は完了となります。"
-  },
+  "onboardingStep1Title": {"message": "プロジェクトをリンク"},
+  "onboardingStep1Desc": {"message": "プロジェクトのフォルダを選択します。フォルダ内のコンテキストファイル（CLAUDE.md、AGENTS.md、.cursorrules など）がリンクされ、キャプチャはこれらのファイルに追記されます。ファイルを個別に指定する場合は「ファイルをリンク」を使用してください。"},
   "onboardingLinkFile": { "message": "ファイルをリンク" },
   "onboardingStep2Title": { "message": "キャプチャを試す" },
-  "onboardingStep2Desc": {
-    "message": "保存したいページ（GitHub の issue、ドキュメント、claude.ai のチャットなど）を開き、Ctrl/⌘+Shift+L を押すか、ツールバーのアイコンをクリックします。内容がリンクしたファイルに追記されます。"
-  },
+  "onboardingStep2Desc": {"message": "保存したいページ（GitHub の issue、ドキュメント、AI チャットなど）を開き、$KEY$ を押すか、ツールバーのアイコンをクリックします。内容がリンクしたファイルに追記されます。", "placeholders": {"key": {"content": "$1"}}},
   "onboardingStep3Title": { "message": "設定完了" },
-  "onboardingStep3Desc": {
-    "message": "ツールバーのアイコン、キーボードショートカット（ページは Ctrl/⌘+Shift+L、選択範囲は Ctrl/⌘+Shift+K）、右クリックメニューから、いつでもキャプチャできます。"
-  },
+  "onboardingStep3Desc": {"message": "ツールバーのアイコン、キーボードショートカット（ページは $PAGE$、選択範囲は $SELECTION$）、右クリックメニューから、いつでもキャプチャできます。", "placeholders": {"page": {"content": "$1"}, "selection": {"content": "$2"}}},
   "readDocs": { "message": "ドキュメントを見る" },
   "badgeDone": { "message": "完了" },
 
@@ -263,5 +257,15 @@
   "summaryUndo": {"message": "元に戻す"},
   "summaryFailed": {"message": "要約に失敗しました: $ERROR$", "placeholders": {"error": {"content": "$1"}}},
   "inventoryMovedNotRemoved": {"message": "$PATH$ にコピーしましたが、その間にファイルが変更されたため、ファイルからは削除していません。一覧を更新し、不要であれば削除してください。", "placeholders": {"path": {"content": "$1"}}},
-  "inventoryNoFooter": {"message": "出典フッターが無効の状態で書き込まれたため、このキャプチャの終わりを判別できません。ここでは削除できないため、ファイルを直接編集してください。"}
+  "inventoryNoFooter": {"message": "出典フッターが無効の状態で書き込まれたため、このキャプチャの終わりを判別できません。ここでは削除できないため、ファイルを直接編集してください。"},
+  "quickSetupButton": {"message": "プロジェクトフォルダを選択"},
+  "quickSetupLinked": {"message": "$FOLDER$ の $FILES$ をリンクしました。キャプチャはこれらのファイルに追記されます。", "placeholders": {"files": {"content": "$1"}, "folder": {"content": "$2"}}},
+  "quickSetupNoneFound": {"message": "$FOLDER$ にコンテキストファイルが見つかりませんでした。作成するファイルを選択してください。", "placeholders": {"folder": {"content": "$1"}}},
+  "quickSetupCreate": {"message": "$NAME$ を作成", "placeholders": {"name": {"content": "$1"}}},
+  "quickSetupPickAgain": {"message": "別のフォルダを選択"},
+  "onboardingSetShortcut": {"message": "ショートカットを設定"},
+  "popupModeHint": {"message": "キャプチャはクリップボードにコピーされ、リンクしたファイルには書き込まれていません。"},
+  "popupModeHintAction": {"message": "ファイルに書き込む"},
+  "onboardingStep2DescNoKey": {"message": "保存したいページ（GitHub の issue、ドキュメント、AI チャットなど）を開き、ツールバーのアイコンをクリックします。内容がリンクしたファイルに追記されます。"},
+  "onboardingStep3DescNoKey": {"message": "ツールバーのアイコンまたは右クリックメニューから、いつでもキャプチャできます。キーボードショートカットを使う場合は、ショートカットの設定画面で割り当ててください。"}
 }

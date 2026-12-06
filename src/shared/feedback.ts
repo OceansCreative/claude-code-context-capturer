@@ -21,6 +21,21 @@
 export const STORE_ITEM_ID = 'bnhoinbchkcamklfcpnjplljjodiikfo';
 export const STORE_REVIEW_URL = `https://chromewebstore.google.com/detail/${STORE_ITEM_ID}/reviews`;
 
+/**
+ * Microsoft Edge Add-ons id, filled in once the Edge listing is approved
+ * (v1.10.0+). While empty, Edge users are sent to the Chrome Web Store
+ * listing, which Edge can also install from.
+ */
+export const EDGE_ADDON_ID = '';
+
+/** The review page for the store the user installed from. */
+export function storeReviewUrl(userAgent: string): string {
+  if (EDGE_ADDON_ID && /\bEdg\//.test(userAgent)) {
+    return `https://microsoftedge.microsoft.com/addons/detail/${EDGE_ADDON_ID}`;
+  }
+  return STORE_REVIEW_URL;
+}
+
 const REPO_URL = 'https://github.com/OceansCreative/claude-code-context-capturer';
 export const FEEDBACK_URL = `${REPO_URL}/issues/new/choose`;
 

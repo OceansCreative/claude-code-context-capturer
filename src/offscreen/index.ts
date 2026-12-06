@@ -1,6 +1,6 @@
 import { getRoute, getMcpDir, getSkillProjectDir } from '@/shared/handle-store';
 import { writeSkillFileset } from '@/shared/skill-writer';
-import { buildAppendBlock } from '@/shared/file-appender';
+import { appendBlock, buildAppendBlock } from '@/shared/file-appender';
 import { classifyAppendResult } from '@/shared/append-result';
 import { estimateTokens } from '@/shared/context-budget';
 import { slugFileNamesToRemove } from '@/shared/artifact-file';
@@ -111,7 +111,7 @@ async function appendToRoute(
     try {
       const file = await handle.getFile();
       const existing = file.size > 0 ? await file.text() : '';
-      const next = existing + block;
+      const next = appendBlock(existing, block);
 
       const writable = await handle.createWritable({ keepExistingData: false });
       await writable.write(next);

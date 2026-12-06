@@ -44,6 +44,11 @@ import {
   type ContextFilePresetId,
 } from '@/shared/context-file-presets';
 import { assessBudget, estimateTokens, formatTokens } from '@/shared/context-budget';
+import {
+  findContextFiles,
+  modeAfterLinking,
+  type CreatableContextFile,
+} from '@/shared/project-setup';
 
 interface RouteRow extends ClaudeMdRoute {
   /** Aggregate permission: 'granted' iff every handle is granted. */
@@ -141,6 +146,14 @@ export default function App() {
   const [onboardingReady, setOnboardingReady] = useState(false);
   const [onboardingVisible, setOnboardingVisible] = useState(false);
   const [everCaptured, setEverCaptured] = useState(false);
+  // v1.10.0+: quick setup. A picked project folder with no context file yet
+  // waits here until the user chooses which file to create.
+  const [setupDir, setSetupDir] = useState<FileSystemDirectoryHandle | null>(null);
+  const [setupNotice, setSetupNotice] = useState<string | null>(null);
+  const [shortcuts, setShortcuts] = useState<{ page: string; selection: string }>({
+    page: '',
+    selection: '',
+  });
 
   useEffect(() => {
     void loadOptions().then(setOptions);
@@ -148,6 +161,10 @@ export default function App() {
     void refreshRoutes();
     void refreshMcpDir();
     void refreshSkillDir();
+    void chrome.commands?.getAll?.().then((commands) => {
+      const keyOf = (name: string) => commands.find((c) => c.name === name)?.shortcut ?? '';
+      setShortcuts({ page: keyOf('capture-page'), selection: keyOf('capture-selection') });
+    });
 
     const welcome =
       new URLSearchParams(window.location.search).get('welcome') === '1';
@@ -241,6 +258,94 @@ export default function App() {
     }
     await saveSkillProjectDir(dir);
     await refreshSkillDir();
+    await switchModeAfterLinking('skill');
+  }
+
+  /**
+   * v1.10.0+: once a write target is linked, move the output mode off the
+   * clipboard default so captures actually reach it. A mode the user chose
+   * is left alone. Saved right away, like the link itself.
+   */
+  async function switchModeAfterLinking(kind: 'context-file' | 'skill') {
+    const stored = await loadOptions();
+    const next = modeAfterLinking(stored.defaultMode, kind);
+    if (!next) return;
+    await saveOptions({ ...stored, defaultMode: next });
+    setOptions((cur) => ({ ...cur, defaultMode: next }));
+  }
+
+  /** Save a new default route for the given files (demoting any old default). */
+  async function addDefaultRoute(
+    dir: FileSystemDirectoryHandle,
+    handles: FileSystemFileHandle[]
+  ) {
+    const label = dir.name;
+    for (const r of routes.filter((x) => x.isDefault)) {
+      await saveRoute({ ...r, isDefault: false });
+    }
+    await saveRoute({
+      id: crypto.randomUUID(),
+      label,
+      pattern: '',
+      isDefault: true,
+      createdAt: new Date().toISOString(),
+      handles,
+    });
+    await refreshRoutes();
+    // The same folder serves Agent Skill output, unless one is linked already.
+    if (!(await getSkillProjectDir())) {
+      await saveSkillProjectDir(dir);
+      await refreshSkillDir();
+    }
+    await switchModeAfterLinking('context-file');
+  }
+
+  /**
+   * v1.10.0+ quick setup: pick the project folder once. The context files
+   * already in it are linked as the default route, and the folder is also
+   * used for Agent Skill output unless another folder is linked for that.
+   */
+  async function handleQuickSetup() {
+    if (!('showDirectoryPicker' in window)) {
+      alert(t('errNoDirPicker'));
+      return;
+    }
+    let dir: FileSystemDirectoryHandle;
+    try {
+      // @ts-expect-error showDirectoryPicker is not in older lib.dom typings
+      dir = await window.showDirectoryPicker({ mode: 'readwrite', id: 'ccc-skill-project' });
+    } catch (err) {
+      if (err instanceof DOMException && err.name === 'AbortError') return;
+      alert(`${t('errCouldNotPickDir')} ${err instanceof Error ? err.message : String(err)}`);
+      return;
+    }
+    if ((await dir.requestPermission({ mode: 'readwrite' })) !== 'granted') {
+      alert(t('errWritePermNotGranted'));
+      return;
+    }
+    setSetupNotice(null);
+    const found = await findContextFiles(dir);
+    if (found.length === 0) {
+      setSetupDir(dir);
+      setSetupNotice(t('quickSetupNoneFound', [dir.name]));
+      return;
+    }
+    setSetupDir(null);
+    await addDefaultRoute(dir, found.map((f) => f.handle));
+    setSetupNotice(t('quickSetupLinked', [found.map((f) => f.path).join(', '), dir.name]));
+  }
+
+  /** Quick setup, second step: create the chosen file in the picked folder. */
+  async function handleQuickSetupCreate(fileName: CreatableContextFile) {
+    if (!setupDir) return;
+    try {
+      const handle = await setupDir.getFileHandle(fileName, { create: true });
+      await addDefaultRoute(setupDir, [handle]);
+      setSetupNotice(t('quickSetupLinked', [fileName, setupDir.name]));
+      setSetupDir(null);
+    } catch (err) {
+      alert(`${t('errCouldNotPickFile')} ${err instanceof Error ? err.message : String(err)}`);
+    }
   }
 
   async function handleRegrantSkillDir() {
@@ -347,6 +452,7 @@ export default function App() {
     };
     await saveRoute(route);
     await refreshRoutes();
+    await switchModeAfterLinking('context-file');
   }
 
   /** v0.9.0+: append another target file to an existing route. */
@@ -495,6 +601,11 @@ export default function App() {
         <OnboardingChecklist
           steps={onboardingSteps}
           onLinkContext={() => void handleAddRoute()}
+          onQuickSetup={() => void handleQuickSetup()}
+          setupNotice={setupNotice}
+          awaitingCreate={setupDir !== null}
+          onCreateFile={(name) => void handleQuickSetupCreate(name)}
+          shortcuts={shortcuts}
           onDismiss={() => void handleDismissOnboarding()}
         />
       )}

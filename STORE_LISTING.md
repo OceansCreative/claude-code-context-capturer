@@ -24,7 +24,7 @@ Background
 Passing a URL to an AI agent is often not enough: many pages cannot be fetched, and copying and pasting also brings in menus, ads and footers. This extension extracts only the main content, adds a short header with the source URL and date, and writes it directly into the file your agent reads.
 
 How it works
-1. Link a context file once (CLAUDE.md, AGENTS.md, a Cursor rule, and so on), or create a new one from the options page.
+1. Select your project folder once. The context files already in it (CLAUDE.md, AGENTS.md, Cursor rules and others) are linked automatically, or you can create a new one.
 2. Click the toolbar button, press a shortcut, or use the right-click menu.
 3. The Markdown is appended to the right file. Routing rules by URL pattern let different projects receive different captures, and one capture can update several agents' files at once.
 
@@ -60,7 +60,7 @@ Claude Code Context Capturer は、表示中の Web ページを整形済みの 
 URL を渡すだけではエージェントがページを読めないことがあり、コピー&ペーストではメニューや広告まで混ざります。この拡張機能は本文だけを抽出し、出典 URL と日時を添えて、エージェントが読むファイルに直接書き込みます。
 
 使い方
-1. コンテキストファイル(CLAUDE.md、AGENTS.md、Cursor のルールなど)を一度リンクするか、設定画面から新規作成します。
+1. プロジェクトフォルダを一度選択します。フォルダ内のコンテキストファイル(CLAUDE.md、AGENTS.md、Cursor のルールなど)が自動でリンクされます。ファイルがない場合は新規作成できます。
 2. ツールバーのボタン、キーボードショートカット、右クリックメニューのいずれかでキャプチャします。
 3. Markdown が適切なファイルに追記されます。URL パターンでプロジェクトごとに振り分けられ、1 回のキャプチャで複数エージェント用のファイルを同時に更新できます。
 
@@ -135,10 +135,9 @@ When submitting, the Chrome Web Store will ask you to justify each permission. U
 | `activeTab` | Required to read the content of the tab the user is actively viewing, only when they invoke a capture. |
 | `clipboardWrite` | Required to copy the Markdown output to the user's clipboard, which is one of the available output modes. |
 | `storage` | Required to save user preferences and the optional capture buffer locally. |
-| `scripting` | Required to execute the clipboard write call inside the active tab's context. |
 | `contextMenus` | Required to add "Capture page" and "Capture selection" entries to the right-click menu. |
-| `offscreen` | Required to host a hidden document where File System Access API writes can run (MV3 service workers cannot access FSA directly). |
-| `<all_urls>` host permission | Required so users can capture from any site they visit. The extension does not run automatically — capture only happens when the user explicitly triggers it. On capture, the content script may also fetch the same site's own Markdown version of the page (`<page>.md` / `/llms.txt`, v1.7.0+) — same-origin only, never a third-party server. |
+| `offscreen` | Required to host a hidden document where File System Access API writes and clipboard writes can run (MV3 service workers cannot access these APIs directly). |
+| `<all_urls>` host permission | Required so users can capture from any site they visit. The extension does not run automatically; capture only happens when the user explicitly triggers it. On capture, the content script may also fetch the same site's own Markdown version of the page (`<page>.md` / `/llms.txt`, v1.7.0+) — same-origin only, never a third-party server. |
 
 ## Single purpose statement
 

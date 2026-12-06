@@ -118,3 +118,17 @@ jobs:
           CWS_PUBLISHER_ID: ${{ secrets.CWS_PUBLISHER_ID }}
           CWS_PUBLISH_TYPE: ${{ vars.CWS_PUBLISH_TYPE || 'DEFAULT_PUBLISH' }}
         run: node scripts/cws-publish.mjs "$ZIP"
+
+      # Upload the same zip to Microsoft Edge Add-ons and publish it. No-op
+      # (with a notice) until the EDGE_PRODUCT_ID secret exists; the first Edge
+      # submission is made by hand. Setup steps: docs/EDGE_SUBMISSION.md.
+      # A failure here does not undo the GitHub Release or the Chrome submission;
+      # re-run it with the "Edge Add-ons submit" workflow.
+      - name: Submit to Microsoft Edge Add-ons
+        if: steps.check.outputs.skip == 'false'
+        continue-on-error: true
+        env:
+          EDGE_PRODUCT_ID: ${{ secrets.EDGE_PRODUCT_ID }}
+          EDGE_CLIENT_ID: ${{ secrets.EDGE_CLIENT_ID }}
+          EDGE_API_KEY: ${{ secrets.EDGE_API_KEY }}
+        run: node scripts/edge-publish.mjs "$ZIP"

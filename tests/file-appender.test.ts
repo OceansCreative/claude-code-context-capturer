@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildAppendBlock, buildEntryHeading } from '@/shared/file-appender';
+import { appendBlock, buildAppendBlock, buildEntryHeading } from '@/shared/file-appender';
 import type { CapturedContext } from '@/shared/types';
 
 const sampleCtx: CapturedContext = {
@@ -46,5 +46,17 @@ describe('buildAppendBlock', () => {
   it('places exactly one blank line between heading and body', () => {
     const block = buildAppendBlock('## h', 'body');
     expect(block).toContain('## h\n\nbody');
+  });
+});
+
+describe('appendBlock', () => {
+  const block = buildAppendBlock('## 2026-12-06 10:00 — T', 'Body');
+
+  it('starts an empty file with the heading', () => {
+    expect(appendBlock('', block)).toBe('## 2026-12-06 10:00 — T\n\nBody\n');
+  });
+
+  it('keeps the separating blank line after existing text', () => {
+    expect(appendBlock('# Rules\n', block)).toBe('# Rules\n\n\n## 2026-12-06 10:00 — T\n\nBody\n');
   });
 });

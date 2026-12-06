@@ -1,5 +1,6 @@
 import type { OnboardingStepId, OnboardingStepState } from './onboarding';
 import { t } from '@/shared/i18n';
+import { CREATABLE_CONTEXT_FILES, type CreatableContextFile } from '@/shared/project-setup';
 
 const README_URL =
   'https://github.com/OceansCreative/claude-code-context-capturer#readme';
@@ -9,6 +10,15 @@ interface OnboardingChecklistProps {
   steps: OnboardingStepState[];
   /** Triggers the existing "add route / link file" flow (handleAddRoute). */
   onLinkContext: () => void;
+  /** v1.10.0+: pick the project folder and link what's in it. */
+  onQuickSetup: () => void;
+  /** Result of the last quick setup, or null. */
+  setupNotice: string | null;
+  /** The picked folder had no context file; offer to create one. */
+  awaitingCreate: boolean;
+  onCreateFile: (name: CreatableContextFile) => void;
+  /** Current keyboard shortcuts ('' when the user removed one). */
+  shortcuts: { page: string; selection: string };
   /** Marks onboarding dismissed and hides the checklist for good. */
   onDismiss: () => void;
 }
@@ -22,6 +32,11 @@ interface OnboardingChecklistProps {
 export default function OnboardingChecklist({
   steps,
   onLinkContext,
+  onQuickSetup,
+  setupNotice,
+  awaitingCreate,
+  onCreateFile,
+  shortcuts,
   onDismiss,
 }: OnboardingChecklistProps) {
   const done = (id: OnboardingStepId) => steps.find((s) => s.id === id)?.done ?? false;
@@ -50,14 +65,47 @@ export default function OnboardingChecklist({
           title={t('onboardingStep1Title')}
           description={t('onboardingStep1Desc')}
         >
-          {!done('link') && (
-            <button
-              type="button"
-              onClick={onLinkContext}
-              className="mt-2 rounded bg-slate-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-700"
-            >
-              {t('onboardingLinkFile')}
-            </button>
+          {!done('link') && !awaitingCreate && (
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={onQuickSetup}
+                className="rounded bg-slate-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-700"
+              >
+                {t('quickSetupButton')}
+              </button>
+              <button
+                type="button"
+                onClick={onLinkContext}
+                className="rounded border border-slate-300 px-3 py-1.5 text-xs hover:bg-slate-100"
+              >
+                {t('onboardingLinkFile')}
+              </button>
+            </div>
+          )}
+          {awaitingCreate && (
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              {CREATABLE_CONTEXT_FILES.map((name) => (
+                <button
+                  key={name}
+                  type="button"
+                  onClick={() => onCreateFile(name)}
+                  className="rounded bg-slate-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-700"
+                >
+                  {t('quickSetupCreate', [name])}
+                </button>
+              ))}
+              <button
+                type="button"
+                onClick={onQuickSetup}
+                className="rounded border border-slate-300 px-3 py-1.5 text-xs hover:bg-slate-100"
+              >
+                {t('quickSetupPickAgain')}
+              </button>
+            </div>
+          )}
+          {setupNotice && (
+            <p className="mt-2 rounded bg-slate-50 px-2 py-1 text-xs text-slate-700">{setupNotice}</p>
           )}
         </Step>
 
@@ -65,7 +113,25 @@ export default function OnboardingChecklist({
           index={2}
           done={done('capture')}
           title={t('onboardingStep2Title')}
-          description={t('onboardingStep2Desc')}
+          description={
+            <>
+              {shortcuts.page
+                ? t('onboardingStep2Desc', [shortcuts.page])
+                : t('onboardingStep2DescNoKey')}{' '}
+              {!shortcuts.page && (
+                <a
+                  href="chrome://extensions/shortcuts"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    void chrome.tabs.create({ url: 'chrome://extensions/shortcuts' });
+                  }}
+                  className="text-slate-500 underline hover:text-slate-700"
+                >
+                  {t('onboardingSetShortcut')}
+                </a>
+              )}
+            </>
+          }
         />
 
         <Step
@@ -74,7 +140,9 @@ export default function OnboardingChecklist({
           title={t('onboardingStep3Title')}
           description={
             <>
-              {t('onboardingStep3Desc')}{' '}
+              {shortcuts.page && shortcuts.selection
+                ? t('onboardingStep3Desc', [shortcuts.page, shortcuts.selection])
+                : t('onboardingStep3DescNoKey')}{' '}
               <a
                 href={README_URL}
                 target="_blank"
@@ -115,7 +183,7 @@ function Step({
         }
         aria-hidden="true"
       >
-        {done ? '✓' : index}
+        {index}
       </span>
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">

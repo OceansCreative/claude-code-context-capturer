@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import type { ClaudeMdRoute, RuntimeMessage, UserOptions } from '@/shared/types';
 import { readBuffer, type BufferEntry } from '@/shared/buffer-storage';
-import { listRoutes } from '@/shared/handle-store';
+import { getSkillProjectDir, listRoutes } from '@/shared/handle-store';
+import { shouldSuggestFileMode } from '@/shared/project-setup';
 import { loadOptions, saveOptions } from '@/shared/options-storage';
 import {
   selectRecentCaptures,
@@ -11,7 +12,7 @@ import {
 import { t } from '@/shared/i18n';
 import {
   FEEDBACK_URL,
-  STORE_REVIEW_URL,
+  storeReviewUrl,
   answerReviewPrompt,
   loadReviewPromptState,
   shouldShowReviewPrompt,
@@ -60,6 +61,8 @@ export default function App() {
   const [buffer, setBuffer] = useState<BufferEntry[]>([]);
   const [options, setOptions] = useState<UserOptions | null>(null);
   const [routes, setRoutes] = useState<ClaudeMdRoute[]>([]);
+  // v1.10.0+: a linked Agent Skill folder (for the output-mode hint).
+  const [hasSkillDir, setHasSkillDir] = useState(false);
   // Per-capture route override ('' = Auto). Seeded from localStorage; validated
   // against the loaded routes once they arrive.
   const [routeOverride, setRouteOverride] = useState<string>(readStoredRouteOverride);
@@ -78,6 +81,9 @@ export default function App() {
     void loadRoutes();
     void detectClaudeAi();
     void refreshReviewPrompt();
+    void getSkillProjectDir()
+      .then((dir) => setHasSkillDir(Boolean(dir)))
+      .catch(() => setHasSkillDir(false));
   }, []);
 
   async function refreshReviewPrompt() {
@@ -92,7 +98,7 @@ export default function App() {
   async function answerReview(status: Exclude<ReviewPromptStatus, 'pending'>) {
     setShowReviewPrompt(false);
     await answerReviewPrompt(status);
-    if (status === 'reviewed') await chrome.tabs.create({ url: STORE_REVIEW_URL });
+    if (status === 'reviewed') await chrome.tabs.create({ url: storeReviewUrl(navigator.userAgent) });
     if (status === 'feedback') await chrome.tabs.create({ url: FEEDBACK_URL });
   }
 
@@ -212,6 +218,12 @@ export default function App() {
   // The per-capture route override only makes sense when captures land in a
   // context file AND there's more than one route to choose between. Otherwise
   // routing is unambiguous, so we don't clutter the popup.
+  // v1.10.0+: files are linked, but the mode never writes to them.
+  const hasLinkedRoute = routes.some((r) => (r.handles?.length ?? 0) > 0);
+  const showModeHint =
+    options !== null &&
+    shouldSuggestFileMode({ mode: options.defaultMode, hasLinkedRoute, hasSkillDir });
+
   const showRouteSelector =
     options?.defaultMode === 'claude-md' && routes.length > 1;
 
@@ -249,6 +261,19 @@ export default function App() {
           {t('captureSelection')}
         </button>
       </div>
+
+      {showModeHint && (
+        <section className="mt-3 rounded border border-amber-200 bg-amber-50 p-2.5 text-xs text-amber-900">
+          <p>{t('popupModeHint')}</p>
+          <button
+            type="button"
+            onClick={() => void patchOption('defaultMode', hasLinkedRoute ? 'claude-md' : 'skill')}
+            className="mt-1.5 rounded bg-slate-900 px-2 py-1 text-[11px] font-medium text-white hover:bg-slate-700"
+          >
+            {t('popupModeHintAction')}
+          </button>
+        </section>
+      )}
 
       {showRouteSelector && (
         <section className="mt-3">

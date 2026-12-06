@@ -1,6 +1,6 @@
 # Privacy Policy
 
-Last updated: December 5, 2026
+Last updated: December 6, 2026
 
 ## Overview
 
@@ -97,7 +97,8 @@ If you choose the "Append to linked CLAUDE.md file" mode, the extension uses the
 
 - You pick the file once via the OS file dialog (a user gesture)
 - Chrome stores the resulting `FileSystemFileHandle` in the extension's IndexedDB so subsequent captures can re-use it
-- The extension only reads and writes the file you picked; it cannot access any other file on your disk
+- The extension only reads and writes the files and folders you picked; it cannot access anything else on your disk
+- Quick setup (v1.10.0+): when you select a project folder, the extension checks only for known context file names in it (CLAUDE.md, AGENTS.md, GEMINI.md, .cursorrules, .windsurfrules, .clinerules, .github/copilot-instructions.md) and links the ones it finds. It does not list or read any other file in the folder
 - Read/write permission is granted by you per file and may need to be re-granted after browser restart (Chrome's choice; the extension cannot bypass this)
 
 If you remove the linked file via the options page or uninstall the extension, the handle is forgotten.

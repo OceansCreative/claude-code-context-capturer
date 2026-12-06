@@ -108,3 +108,15 @@ describe('storage wrappers', () => {
     expect(shouldShowReviewPrompt(after)).toBe(false);
   });
 });
+
+describe('storeReviewUrl', () => {
+  it('uses the Chrome Web Store review page until an Edge id is set', async () => {
+    const { storeReviewUrl, STORE_REVIEW_URL, EDGE_ADDON_ID } = await import('@/shared/feedback');
+    const edgeUa = 'Mozilla/5.0 (Windows NT 10.0) Chrome/131.0.0.0 Safari/537.36 Edg/131.0.0.0';
+    const chromeUa = 'Mozilla/5.0 (Windows NT 10.0) Chrome/131.0.0.0 Safari/537.36';
+    expect(storeReviewUrl(chromeUa)).toBe(STORE_REVIEW_URL);
+    expect(storeReviewUrl(edgeUa)).toBe(
+      EDGE_ADDON_ID ? `https://microsoftedge.microsoft.com/addons/detail/${EDGE_ADDON_ID}` : STORE_REVIEW_URL
+    );
+  });
+});

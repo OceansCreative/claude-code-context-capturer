@@ -22,6 +22,14 @@ export function buildAppendBlock(heading: string, body: string): string {
   return `\n\n${heading}\n\n${body.trim()}\n`;
 }
 
+/**
+ * Append a block to a file's text. An empty file gets the block without the
+ * leading blank lines, so it starts with the heading.
+ */
+export function appendBlock(existing: string, block: string): string {
+  return existing.length > 0 ? existing + block : block.replace(/^\n+/, '');
+}
+
 function formatStamp(d: Date): string {
   const yyyy = d.getFullYear();
   const mm = pad2(d.getMonth() + 1);

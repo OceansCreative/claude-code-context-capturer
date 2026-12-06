@@ -170,19 +170,13 @@
   "onboardingIntro": {
     "message": "Complete these three steps to start sending web content to your AI agent."
   },
-  "onboardingStep1Title": { "message": "Link a context file" },
-  "onboardingStep1Desc": {
-    "message": "Select the file your AI agent reads, such as CLAUDE.md or .cursorrules. Each capture is appended to this file. A linked MCP contexts directory or Agent Skill project folder also completes this step."
-  },
+  "onboardingStep1Title": {"message": "Link your project"},
+  "onboardingStep1Desc": {"message": "Select your project folder. The context files already in it (CLAUDE.md, AGENTS.md, .cursorrules and others) are linked, and captures are appended to them. To link a single file instead, use \"Link a file\"."},
   "onboardingLinkFile": { "message": "Link a file" },
   "onboardingStep2Title": { "message": "Try a capture" },
-  "onboardingStep2Desc": {
-    "message": "Open a page you want to keep, such as a GitHub issue, a documentation page or a claude.ai chat, then press Ctrl/⌘+Shift+L or click the toolbar icon. The content is appended to the linked file."
-  },
+  "onboardingStep2Desc": {"message": "Open a page you want to keep, such as a GitHub issue, a documentation page or an AI chat, then press $KEY$ or click the toolbar icon. The content is appended to the linked files.", "placeholders": {"key": {"content": "$1"}}},
   "onboardingStep3Title": { "message": "Setup complete" },
-  "onboardingStep3Desc": {
-    "message": "You can capture at any time from the toolbar icon, the keyboard shortcuts (Ctrl/⌘+Shift+L for the page, Ctrl/⌘+Shift+K for a selection) or the right-click menu."
-  },
+  "onboardingStep3Desc": {"message": "You can capture at any time from the toolbar icon, the keyboard shortcuts ($PAGE$ for the page, $SELECTION$ for a selection) or the right-click menu.", "placeholders": {"page": {"content": "$1"}, "selection": {"content": "$2"}}},
   "readDocs": { "message": "View documentation" },
   "badgeDone": { "message": "done" },
 
@@ -263,5 +257,15 @@
   "summaryUndo": {"message": "Undo"},
   "summaryFailed": {"message": "Summary failed: $ERROR$", "placeholders": {"error": {"content": "$1"}}},
   "inventoryMovedNotRemoved": {"message": "Copied to $PATH$, but the file changed before it could be cleaned up, so nothing was removed from it. Refresh and remove the entries if you no longer need them there.", "placeholders": {"path": {"content": "$1"}}},
-  "inventoryNoFooter": {"message": "The end of this capture cannot be determined because the source footer was turned off, so it cannot be removed here. Please edit the file directly."}
+  "inventoryNoFooter": {"message": "The end of this capture cannot be determined because the source footer was turned off, so it cannot be removed here. Please edit the file directly."},
+  "quickSetupButton": {"message": "Select project folder"},
+  "quickSetupLinked": {"message": "Linked $FILES$ in $FOLDER$. Captures are now appended to these files.", "placeholders": {"files": {"content": "$1"}, "folder": {"content": "$2"}}},
+  "quickSetupNoneFound": {"message": "No context file was found in $FOLDER$. Choose a file to create.", "placeholders": {"folder": {"content": "$1"}}},
+  "quickSetupCreate": {"message": "Create $NAME$", "placeholders": {"name": {"content": "$1"}}},
+  "quickSetupPickAgain": {"message": "Choose another folder"},
+  "onboardingSetShortcut": {"message": "Set a shortcut"},
+  "popupModeHint": {"message": "Captures are copied to the clipboard and are not written to your linked files."},
+  "popupModeHintAction": {"message": "Write to files"},
+  "onboardingStep2DescNoKey": {"message": "Open a page you want to keep, such as a GitHub issue, a documentation page or an AI chat, then click the toolbar icon. The content is appended to the linked files."},
+  "onboardingStep3DescNoKey": {"message": "You can capture at any time from the toolbar icon or the right-click menu. To use a keyboard shortcut, assign one on the shortcuts page."}
 }

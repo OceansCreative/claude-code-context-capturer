@@ -1,0 +1,46 @@
+name: Edge Add-ons submit
+
+# Manually (re)submit an existing GitHub Release's zip to Microsoft Edge
+# Add-ons, e.g. to retry after a failed submission or an expired API key.
+# The Edge listing must already exist (first submission is made by hand in
+# Partner Center); see docs/EDGE_SUBMISSION.md.
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag whose zip to submit (e.g. v1.10.0)'
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: edge-publish
+  cancel-in-progress: false
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      EDGE_PRODUCT_ID: ${{ secrets.EDGE_PRODUCT_ID }}
+      EDGE_CLIENT_ID: ${{ secrets.EDGE_CLIENT_ID }}
+      EDGE_API_KEY: ${{ secrets.EDGE_API_KEY }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+
+      - name: Download release zip
+        run: |
+          gh release download "${{ inputs.tag }}" --repo "${{ github.repository }}" \
+            --pattern 'claude-code-context-capturer-*.zip' --dir release
+          ZIP=$(ls release/*.zip | head -1)
+          unzip -p "$ZIP" manifest.json | grep '"version"'
+          echo "ZIP=$ZIP" >> "$GITHUB_ENV"
+
+      - name: Submit
+        run: node scripts/edge-publish.mjs "$ZIP"
