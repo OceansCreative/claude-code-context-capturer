@@ -35,3 +35,9 @@ describe('describeFailure', () => {
     ).toBe('ModuleStateUnPublishable | Invalid modules. | Invalid module : Listing | second');
   });
 });
+
+describe('describeFailure fallback', () => {
+  it('returns an empty string for an empty body, so the caller can fall back', () => {
+    expect(describeFailure({})).toBe('');
+  });
+});

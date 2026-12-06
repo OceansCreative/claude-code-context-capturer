@@ -24,7 +24,7 @@ Background
 Passing a URL to an AI agent is often not enough: many pages cannot be fetched, and copying and pasting also brings in menus, ads and footers. This extension extracts only the main content, adds a short header with the source URL and date, and writes it directly into the file your agent reads.
 
 How it works
-1. Select your project folder once. The context files already in it (CLAUDE.md, AGENTS.md, Cursor rules and others) are linked automatically, or you can create a new one.
+1. Select your project folder once. The context files already in it (CLAUDE.md, AGENTS.md, Cursor rules and others) are listed so you can link them, or you can create a new one.
 2. Click the toolbar button, press a shortcut, or use the right-click menu.
 3. The Markdown is appended to the right file. Routing rules by URL pattern let different projects receive different captures, and one capture can update several agents' files at once.
 
@@ -60,7 +60,7 @@ Claude Code Context Capturer は、表示中の Web ページを整形済みの 
 URL を渡すだけではエージェントがページを読めないことがあり、コピー&ペーストではメニューや広告まで混ざります。この拡張機能は本文だけを抽出し、出典 URL と日時を添えて、エージェントが読むファイルに直接書き込みます。
 
 使い方
-1. プロジェクトフォルダを一度選択します。フォルダ内のコンテキストファイル(CLAUDE.md、AGENTS.md、Cursor のルールなど)が自動でリンクされます。ファイルがない場合は新規作成できます。
+1. プロジェクトフォルダを一度選択します。フォルダ内のコンテキストファイル(CLAUDE.md、AGENTS.md、Cursor のルールなど)が一覧表示され、選んだものをリンクできます。ファイルがない場合は新規作成できます。
 2. ツールバーのボタン、キーボードショートカット、右クリックメニューのいずれかでキャプチャします。
 3. Markdown が適切なファイルに追記されます。URL パターンでプロジェクトごとに振り分けられ、1 回のキャプチャで複数エージェント用のファイルを同時に更新できます。
 

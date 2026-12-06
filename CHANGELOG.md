@@ -8,10 +8,11 @@ The project follows [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
-- **New:** Project folder quick setup in first-run onboarding. Selecting the project folder links every known context file in it (CLAUDE.md, AGENTS.md, GEMINI.md, .cursorrules, .windsurfrules, .clinerules, .github/copilot-instructions.md) as the default route and uses the folder for Agent Skill output. A folder without any offers to create CLAUDE.md or AGENTS.md.
+- **New:** Project folder quick setup in first-run onboarding. Selecting the project folder lists the known context files in it (CLAUDE.md, AGENTS.md, GEMINI.md, .cursorrules, .windsurfrules, .clinerules, .github/copilot-instructions.md); the selected ones become the default route (CLAUDE.md, or else AGENTS.md, is selected by default, since a symlinked or importing pair would otherwise receive each capture twice), and the folder is used for Agent Skill output. A folder without any offers to create CLAUDE.md or AGENTS.md.
 - **Fixed:** Linking a file left the output mode on the clipboard default, so captures never reached the linked file until the mode was changed by hand. Linking now switches an untouched clipboard mode to file output, and the popup points out linked files that the current mode does not write to.
 - **Changed:** Onboarding shows the keyboard shortcuts actually assigned in Chrome, with a link to assign one when none is set.
 - **Changed:** A capture appended to an empty file no longer starts with blank lines.
+- **Fixed:** When every linked file of a route had lost its write permission, the popup showed a generic write error instead of the "re-link in Options" guidance (regression from the v1.9.0 wording change).
 - **New:** Microsoft Edge Add-ons publishing: `scripts/edge-publish.mjs` and a release step that submits the same zip once the Edge listing exists (see `docs/EDGE_SUBMISSION.md`), plus a manual "Edge Add-ons submit" workflow. The review card opens the Edge listing for Edge users once its id is set.
 
 ## v1.9.0 — Agent Skill output, capture inventory, on-device summary

@@ -2,7 +2,10 @@ import { useEffect, useState } from 'react';
 import type { ClaudeMdRoute, RuntimeMessage, UserOptions } from '@/shared/types';
 import { readBuffer, type BufferEntry } from '@/shared/buffer-storage';
 import { getSkillProjectDir, listRoutes } from '@/shared/handle-store';
-import { shouldSuggestFileMode } from '@/shared/project-setup';
+import { modeHintKind, shouldSuggestFileMode } from '@/shared/project-setup';
+
+/** chrome.storage.local key: the output mode for which the hint was dismissed. */
+const MODE_HINT_DISMISSED_KEY = 'ccc.modeHintDismissedFor';
 import { loadOptions, saveOptions } from '@/shared/options-storage';
 import {
   selectRecentCaptures,
@@ -63,6 +66,8 @@ export default function App() {
   const [routes, setRoutes] = useState<ClaudeMdRoute[]>([]);
   // v1.10.0+: a linked Agent Skill folder (for the output-mode hint).
   const [hasSkillDir, setHasSkillDir] = useState(false);
+  // undefined until loaded, so the hint doesn't flash for users who dismissed it.
+  const [hintDismissedFor, setHintDismissedFor] = useState<string | null | undefined>(undefined);
   // Per-capture route override ('' = Auto). Seeded from localStorage; validated
   // against the loaded routes once they arrive.
   const [routeOverride, setRouteOverride] = useState<string>(readStoredRouteOverride);
@@ -84,7 +89,17 @@ export default function App() {
     void getSkillProjectDir()
       .then((dir) => setHasSkillDir(Boolean(dir)))
       .catch(() => setHasSkillDir(false));
+    chrome.storage.local.get([MODE_HINT_DISMISSED_KEY], (r) =>
+      setHintDismissedFor((r?.[MODE_HINT_DISMISSED_KEY] as string | undefined) ?? null)
+    );
   }, []);
+
+  /** Hide the hint while the output mode stays the one it was dismissed for. */
+  function dismissModeHint() {
+    if (!options) return;
+    setHintDismissedFor(options.defaultMode);
+    chrome.storage.local.set({ [MODE_HINT_DISMISSED_KEY]: options.defaultMode });
+  }
 
   async function refreshReviewPrompt() {
     try {
@@ -222,6 +237,8 @@ export default function App() {
   const hasLinkedRoute = routes.some((r) => (r.handles?.length ?? 0) > 0);
   const showModeHint =
     options !== null &&
+    hintDismissedFor !== undefined &&
+    hintDismissedFor !== options.defaultMode &&
     shouldSuggestFileMode({ mode: options.defaultMode, hasLinkedRoute, hasSkillDir });
 
   const showRouteSelector =
@@ -264,14 +281,27 @@ export default function App() {
 
       {showModeHint && (
         <section className="mt-3 rounded border border-amber-200 bg-amber-50 p-2.5 text-xs text-amber-900">
-          <p>{t('popupModeHint')}</p>
-          <button
-            type="button"
-            onClick={() => void patchOption('defaultMode', hasLinkedRoute ? 'claude-md' : 'skill')}
-            className="mt-1.5 rounded bg-slate-900 px-2 py-1 text-[11px] font-medium text-white hover:bg-slate-700"
-          >
-            {t('popupModeHintAction')}
-          </button>
+          <p>
+            {modeHintKind(options!.defaultMode) === 'buffer'
+              ? t('popupModeHintBuffer')
+              : t('popupModeHint')}
+          </p>
+          <div className="mt-1.5 flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => void patchOption('defaultMode', hasLinkedRoute ? 'claude-md' : 'skill')}
+              className="rounded bg-slate-900 px-2 py-1 text-[11px] font-medium text-white hover:bg-slate-700"
+            >
+              {t('popupModeHintAction')}
+            </button>
+            <button
+              type="button"
+              onClick={dismissModeHint}
+              className="text-[11px] text-amber-800 underline hover:text-amber-950"
+            >
+              {t('popupModeHintDismiss')}
+            </button>
+          </div>
         </section>
       )}
 

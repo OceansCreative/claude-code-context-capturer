@@ -171,7 +171,7 @@
     "message": "次の 3 つの手順で、Web の内容を AI エージェントに渡せるようになります。"
   },
   "onboardingStep1Title": {"message": "プロジェクトをリンク"},
-  "onboardingStep1Desc": {"message": "プロジェクトのフォルダを選択します。フォルダ内のコンテキストファイル（CLAUDE.md、AGENTS.md、.cursorrules など）がリンクされ、キャプチャはこれらのファイルに追記されます。ファイルを個別に指定する場合は「ファイルをリンク」を使用してください。"},
+  "onboardingStep1Desc": {"message": "プロジェクトのフォルダを選択し、フォルダ内のコンテキストファイル（CLAUDE.md、AGENTS.md、.cursorrules など）からリンクするものを選びます。キャプチャはリンクしたファイルに追記されます。任意の場所のファイルを個別に指定する場合は「ファイルをリンク」を使用してください。"},
   "onboardingLinkFile": { "message": "ファイルをリンク" },
   "onboardingStep2Title": { "message": "キャプチャを試す" },
   "onboardingStep2Desc": {"message": "保存したいページ（GitHub の issue、ドキュメント、AI チャットなど）を開き、$KEY$ を押すか、ツールバーのアイコンをクリックします。内容がリンクしたファイルに追記されます。", "placeholders": {"key": {"content": "$1"}}},
@@ -267,5 +267,11 @@
   "popupModeHint": {"message": "キャプチャはクリップボードにコピーされ、リンクしたファイルには書き込まれていません。"},
   "popupModeHintAction": {"message": "ファイルに書き込む"},
   "onboardingStep2DescNoKey": {"message": "保存したいページ（GitHub の issue、ドキュメント、AI チャットなど）を開き、ツールバーのアイコンをクリックします。内容がリンクしたファイルに追記されます。"},
-  "onboardingStep3DescNoKey": {"message": "ツールバーのアイコンまたは右クリックメニューから、いつでもキャプチャできます。キーボードショートカットを使う場合は、ショートカットの設定画面で割り当ててください。"}
+  "onboardingStep3DescNoKey": {"message": "ツールバーのアイコンまたは右クリックメニューから、いつでもキャプチャできます。キーボードショートカットを使う場合は、ショートカットの設定画面で割り当ててください。"},
+  "quickSetupFound": {"message": "$FOLDER$ にコンテキストファイルが見つかりました。リンクするファイルを選択してください。", "placeholders": {"folder": {"content": "$1"}}},
+  "quickSetupPickHint": {"message": "選択したファイルのそれぞれに、すべてのキャプチャが追記されます。一方が他方を読み込む、またはリンクしている場合（AGENTS.md が CLAUDE.md を指しているなど）は、どちらか一方だけを選択してください。"},
+  "quickSetupLinkPicked": {"message": "選択したファイルをリンク"},
+  "quickSetupLinkedModeKept": {"message": "$FOLDER$ の $FILES$ をリンクしました。出力先は設定済みの内容のまま変更していません。これらのファイルに書き込むには、「デフォルトの動作」で「リンクした CLAUDE.md ファイルに追記」を選択してください。", "placeholders": {"files": {"content": "$1"}, "folder": {"content": "$2"}}},
+  "popupModeHintBuffer": {"message": "キャプチャはバッファに保存され、リンクしたファイルには書き込まれていません。"},
+  "popupModeHintDismiss": {"message": "現在の設定のままにする"}
 }

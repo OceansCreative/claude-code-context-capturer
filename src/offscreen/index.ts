@@ -1,7 +1,7 @@
 import { getRoute, getMcpDir, getSkillProjectDir } from '@/shared/handle-store';
 import { writeSkillFileset } from '@/shared/skill-writer';
 import { appendBlock, buildAppendBlock } from '@/shared/file-appender';
-import { classifyAppendResult } from '@/shared/append-result';
+import { PERMISSION_LAPSED_PREFIX, classifyAppendResult } from '@/shared/append-result';
 import { estimateTokens } from '@/shared/context-budget';
 import { slugFileNamesToRemove } from '@/shared/artifact-file';
 import type {
@@ -103,7 +103,7 @@ async function appendToRoute(
     if (perm !== 'granted') {
       partialFailures.push({
         fileName,
-        reason: `write permission expired; re-link ${fileName} on route "${route.label}" in Options`,
+        reason: `${PERMISSION_LAPSED_PREFIX}; re-link ${fileName} on route "${route.label}" in Options`,
       });
       continue;
     }

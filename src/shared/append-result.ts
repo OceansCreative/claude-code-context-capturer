@@ -14,12 +14,19 @@ import type { OffscreenAppendResult } from './types';
  *   write error because the popup has a targeted "re-link in options" fix for
  *   it; the message names the first such file.
  */
+/**
+ * How the offscreen writer starts the reason for a file whose write
+ * permission lapsed. Shared so the classification below can't drift from the
+ * text the writer produces.
+ */
+export const PERMISSION_LAPSED_PREFIX = 'write permission expired';
+
 export function classifyAppendResult(
   succeeded: string[],
   partialFailures: { fileName: string; reason: string }[]
 ): OffscreenAppendResult {
   if (succeeded.length === 0) {
-    const permLapse = partialFailures.find((f) => f.reason.startsWith('permission lapsed'));
+    const permLapse = partialFailures.find((f) => f.reason.startsWith(PERMISSION_LAPSED_PREFIX));
     if (permLapse) {
       return {
         ok: false,

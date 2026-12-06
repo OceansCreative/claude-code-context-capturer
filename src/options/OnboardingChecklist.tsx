@@ -14,8 +14,13 @@ interface OnboardingChecklistProps {
   onQuickSetup: () => void;
   /** Result of the last quick setup, or null. */
   setupNotice: string | null;
-  /** The picked folder had no context file; offer to create one. */
-  awaitingCreate: boolean;
+  /**
+   * The picked folder's context files (null before a folder is picked or
+   * after linking). An empty list offers to create one.
+   */
+  setup: { found: { path: string }[] | null; picked: Set<string>; busy: boolean };
+  onTogglePick: (path: string) => void;
+  onLinkPicked: () => void;
   onCreateFile: (name: CreatableContextFile) => void;
   /** Current keyboard shortcuts ('' when the user removed one). */
   shortcuts: { page: string; selection: string };
@@ -34,11 +39,15 @@ export default function OnboardingChecklist({
   onLinkContext,
   onQuickSetup,
   setupNotice,
-  awaitingCreate,
+  setup,
+  onTogglePick,
+  onLinkPicked,
   onCreateFile,
   shortcuts,
   onDismiss,
 }: OnboardingChecklistProps) {
+  const awaitingCreate = setup.found !== null && setup.found.length === 0;
+  const choosing = setup.found !== null && setup.found.length > 0;
   const done = (id: OnboardingStepId) => steps.find((s) => s.id === id)?.done ?? false;
   const completedCount = steps.filter((s) => s.done).length;
 
@@ -65,7 +74,7 @@ export default function OnboardingChecklist({
           title={t('onboardingStep1Title')}
           description={t('onboardingStep1Desc')}
         >
-          {!done('link') && !awaitingCreate && (
+          {!done('link') && setup.found === null && (
             <div className="mt-2 flex flex-wrap items-center gap-2">
               <button
                 type="button"
@@ -83,14 +92,52 @@ export default function OnboardingChecklist({
               </button>
             </div>
           )}
+          {choosing && (
+            <div className="mt-2">
+              <ul className="space-y-1">
+                {setup.found!.map((f) => (
+                  <li key={f.path}>
+                    <label className="flex cursor-pointer items-center gap-2 text-xs text-slate-700">
+                      <input
+                        type="checkbox"
+                        checked={setup.picked.has(f.path)}
+                        onChange={() => onTogglePick(f.path)}
+                      />
+                      <code>{f.path}</code>
+                    </label>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-1 text-[11px] text-slate-500">{t('quickSetupPickHint')}</p>
+              <div className="mt-2 flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  disabled={setup.busy || setup.picked.size === 0}
+                  onClick={onLinkPicked}
+                  className="rounded bg-slate-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-700 disabled:opacity-50"
+                >
+                  {t('quickSetupLinkPicked')}
+                </button>
+                <button
+                  type="button"
+                  disabled={setup.busy}
+                  onClick={onQuickSetup}
+                  className="rounded border border-slate-300 px-3 py-1.5 text-xs hover:bg-slate-100 disabled:opacity-50"
+                >
+                  {t('quickSetupPickAgain')}
+                </button>
+              </div>
+            </div>
+          )}
           {awaitingCreate && (
             <div className="mt-2 flex flex-wrap items-center gap-2">
               {CREATABLE_CONTEXT_FILES.map((name) => (
                 <button
                   key={name}
                   type="button"
+                  disabled={setup.busy}
                   onClick={() => onCreateFile(name)}
-                  className="rounded bg-slate-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-700"
+                  className="rounded bg-slate-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-700 disabled:opacity-50"
                 >
                   {t('quickSetupCreate', [name])}
                 </button>

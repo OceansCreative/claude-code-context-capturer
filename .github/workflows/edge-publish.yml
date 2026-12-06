@@ -22,11 +22,6 @@ concurrency:
 jobs:
   submit:
     runs-on: ubuntu-latest
-    env:
-      GH_TOKEN: ${{ github.token }}
-      EDGE_PRODUCT_ID: ${{ secrets.EDGE_PRODUCT_ID }}
-      EDGE_CLIENT_ID: ${{ secrets.EDGE_CLIENT_ID }}
-      EDGE_API_KEY: ${{ secrets.EDGE_API_KEY }}
     steps:
       - uses: actions/checkout@v5
 
@@ -35,12 +30,20 @@ jobs:
           node-version: '22'
 
       - name: Download release zip
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+          REPO: ${{ github.repository }}
         run: |
-          gh release download "${{ inputs.tag }}" --repo "${{ github.repository }}" \
+          gh release download "$TAG" --repo "$REPO" \
             --pattern 'claude-code-context-capturer-*.zip' --dir release
           ZIP=$(ls release/*.zip | head -1)
           unzip -p "$ZIP" manifest.json | grep '"version"'
           echo "ZIP=$ZIP" >> "$GITHUB_ENV"
 
       - name: Submit
+        env:
+          EDGE_PRODUCT_ID: ${{ secrets.EDGE_PRODUCT_ID }}
+          EDGE_CLIENT_ID: ${{ secrets.EDGE_CLIENT_ID }}
+          EDGE_API_KEY: ${{ secrets.EDGE_API_KEY }}
         run: node scripts/edge-publish.mjs "$ZIP"

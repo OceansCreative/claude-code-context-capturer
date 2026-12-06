@@ -60,7 +60,7 @@ export function describeFailure(body) {
   const errors = Array.isArray(body?.errors)
     ? body.errors.map((e) => (typeof e === 'string' ? e : e?.message ?? JSON.stringify(e)))
     : [];
-  return [...parts, ...errors].join(' | ') || JSON.stringify(body);
+  return [...parts, ...errors].join(' | ');
 }
 
 function headers(clientId, apiKey, extra = {}) {
@@ -77,16 +77,17 @@ async function request(method, url, hdrs, body) {
     json = { raw: text };
   }
   if (!res.ok) {
-    throw new Error(`${method} ${url} → HTTP ${res.status}: ${describeFailure(json) || res.statusText}`);
+    const detail = describeFailure(json) || (json.raw ? String(json.raw).slice(0, 500) : '') || res.statusText;
+    throw new Error(`${method} ${url} → HTTP ${res.status}: ${detail}`);
   }
   return { res, json };
 }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-/** Poll an operation until it finishes (about 5 minutes at most). */
+/** Poll an operation until it finishes (about 15 minutes at most). */
 async function waitFor(url, hdrs, label) {
-  for (let i = 0; i < 30; i++) {
+  for (let i = 0; i < 90; i++) {
     const { json } = await request('GET', url, hdrs);
     const verdict = classifyOperation(json);
     console.log(`${label}: ${json.status ?? '(no status)'}`);
@@ -95,7 +96,9 @@ async function waitFor(url, hdrs, label) {
     if (verdict === 'unknown') throw new Error(`${label}: unrecognised status ${JSON.stringify(json)}`);
     await sleep(10_000);
   }
-  throw new Error(`${label} did not finish in time.`);
+  throw new Error(
+    `${label} was still in progress after 15 minutes. It may still finish; check the submission in Partner Center before re-running.`
+  );
 }
 
 function summary(lines) {

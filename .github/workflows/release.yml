@@ -122,10 +122,11 @@ jobs:
       # Upload the same zip to Microsoft Edge Add-ons and publish it. No-op
       # (with a notice) until the EDGE_PRODUCT_ID secret exists; the first Edge
       # submission is made by hand. Setup steps: docs/EDGE_SUBMISSION.md.
-      # A failure here does not undo the GitHub Release or the Chrome submission;
-      # re-run it with the "Edge Add-ons submit" workflow.
+      # Runs even if the Chrome step failed, and a failure here does not undo
+      # the GitHub Release or the Chrome submission; re-run it with the
+      # "Edge Add-ons submit" workflow.
       - name: Submit to Microsoft Edge Add-ons
-        if: steps.check.outputs.skip == 'false'
+        if: ${{ !cancelled() && steps.check.outputs.skip == 'false' && env.ZIP != '' }}
         continue-on-error: true
         env:
           EDGE_PRODUCT_ID: ${{ secrets.EDGE_PRODUCT_ID }}

@@ -6,6 +6,10 @@
  * clipboard. Quick setup asks for the project folder once, finds the agent
  * context files already in it, links them as the default route, and uses the
  * same folder for Agent Skill output.
+ *
+ * Only one file is selected by default: each linked file receives every
+ * capture, and projects often keep AGENTS.md as a symlink to (or an import of)
+ * CLAUDE.md, where linking both would write each capture twice.
  */
 
 import type { OutputMode } from './types';
@@ -50,17 +54,29 @@ export async function findContextFiles(dir: DirLike): Promise<FoundContextFile[]
       for (const part of parts.slice(0, -1)) cur = await cur.getDirectoryHandle(part);
       const handle = await cur.getFileHandle(parts[parts.length - 1]);
       found.push({ path: parts.join('/'), handle });
-    } catch {
-      // NotFoundError / TypeMismatchError: not present as a file.
+    } catch (err) {
+      // Not present, or present as a directory: skip it. Anything else (for
+      // example a revoked permission) is a real error and is reported.
+      const name = err instanceof DOMException ? err.name : '';
+      if (name !== 'NotFoundError' && name !== 'TypeMismatchError') throw err;
     }
   }
   return found;
 }
 
+/** The file selected by default among those found: CLAUDE.md, else AGENTS.md, else the first. */
+export function defaultSelection(found: readonly { path: string }[]): string | null {
+  for (const preferred of ['CLAUDE.md', 'AGENTS.md']) {
+    if (found.some((f) => f.path === preferred)) return preferred;
+  }
+  return found[0]?.path ?? null;
+}
+
 /**
  * The output mode to switch to once a write target is linked. Only the
- * untouched default (clipboard) is changed, so a mode the user picked on
- * purpose is kept.
+ * clipboard mode, which is the default, is changed; the buffer and file modes
+ * are kept. Clipboard chosen on purpose can't be told apart from the default,
+ * so it is switched too; the popup and the options page show the new mode.
  */
 export function modeAfterLinking(
   current: OutputMode,
@@ -68,6 +84,16 @@ export function modeAfterLinking(
 ): OutputMode | null {
   if (current !== 'clipboard') return null;
   return linked === 'context-file' ? 'claude-md' : 'skill';
+}
+
+/** Which wording the popup hint uses for a mode that does not write files. */
+export function modeHintKind(mode: OutputMode): 'buffer' | 'clipboard' {
+  return mode === 'append-buffer' ? 'buffer' : 'clipboard';
+}
+
+/** Modes that write captures to files on disk. */
+export function writesFiles(mode: OutputMode): boolean {
+  return mode === 'claude-md' || mode === 'skill' || mode === 'mcp-store';
 }
 
 /**
@@ -80,6 +106,5 @@ export function shouldSuggestFileMode(input: {
   hasLinkedRoute: boolean;
   hasSkillDir: boolean;
 }): boolean {
-  const reachesFiles = input.mode === 'claude-md' || input.mode === 'skill' || input.mode === 'mcp-store';
-  return !reachesFiles && (input.hasLinkedRoute || input.hasSkillDir);
+  return !writesFiles(input.mode) && (input.hasLinkedRoute || input.hasSkillDir);
 }

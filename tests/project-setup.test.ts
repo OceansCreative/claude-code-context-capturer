@@ -80,3 +80,36 @@ describe('shouldSuggestFileMode', () => {
     expect(shouldSuggestFileMode({ mode: 'skill', hasLinkedRoute: false, hasSkillDir: true })).toBe(false);
   });
 });
+
+describe('findContextFiles errors', () => {
+  it('reports errors other than not-found', async () => {
+    const dir: DirLike = {
+      async getDirectoryHandle() {
+        throw new DOMException('denied', 'NotAllowedError');
+      },
+      async getFileHandle() {
+        throw new DOMException('denied', 'NotAllowedError');
+      },
+    };
+    await expect(findContextFiles(dir)).rejects.toThrow('denied');
+  });
+});
+
+describe('defaultSelection', () => {
+  it('prefers CLAUDE.md, then AGENTS.md, then the first file', async () => {
+    const { defaultSelection } = await import('@/shared/project-setup');
+    expect(defaultSelection([{ path: 'AGENTS.md' }, { path: 'CLAUDE.md' }])).toBe('CLAUDE.md');
+    expect(defaultSelection([{ path: '.cursorrules' }, { path: 'AGENTS.md' }])).toBe('AGENTS.md');
+    expect(defaultSelection([{ path: '.cursorrules' }])).toBe('.cursorrules');
+    expect(defaultSelection([])).toBeNull();
+  });
+});
+
+describe('modeHintKind', () => {
+  it('uses buffer wording only for the buffer mode', async () => {
+    const { modeHintKind } = await import('@/shared/project-setup');
+    expect(modeHintKind('append-buffer')).toBe('buffer');
+    expect(modeHintKind('clipboard')).toBe('clipboard');
+    expect(modeHintKind('both')).toBe('clipboard');
+  });
+});

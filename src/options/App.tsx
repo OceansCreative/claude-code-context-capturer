@@ -45,9 +45,11 @@ import {
 } from '@/shared/context-file-presets';
 import { assessBudget, estimateTokens, formatTokens } from '@/shared/context-budget';
 import {
+  defaultSelection,
   findContextFiles,
   modeAfterLinking,
   type CreatableContextFile,
+  type FoundContextFile,
 } from '@/shared/project-setup';
 
 interface RouteRow extends ClaudeMdRoute {
@@ -150,6 +152,9 @@ export default function App() {
   // waits here until the user chooses which file to create.
   const [setupDir, setSetupDir] = useState<FileSystemDirectoryHandle | null>(null);
   const [setupNotice, setSetupNotice] = useState<string | null>(null);
+  const [setupFound, setSetupFound] = useState<FoundContextFile[] | null>(null);
+  const [setupPicked, setSetupPicked] = useState<Set<string>>(new Set());
+  const [setupBusy, setSetupBusy] = useState(false);
   const [shortcuts, setShortcuts] = useState<{ page: string; selection: string }>({
     page: '',
     selection: '',
@@ -263,29 +268,34 @@ export default function App() {
 
   /**
    * v1.10.0+: once a write target is linked, move the output mode off the
-   * clipboard default so captures actually reach it. A mode the user chose
-   * is left alone. Saved right away, like the link itself.
+   * clipboard default so captures actually reach it. Saved right away, like
+   * the link itself. Returns the output mode now in effect. Skipped when the
+   * mode drop-down holds an unsaved change, so that choice isn't overwritten.
    */
-  async function switchModeAfterLinking(kind: 'context-file' | 'skill') {
+  async function switchModeAfterLinking(kind: 'context-file' | 'skill'): Promise<OutputMode> {
     const stored = await loadOptions();
+    if (options.defaultMode !== stored.defaultMode) return stored.defaultMode;
     const next = modeAfterLinking(stored.defaultMode, kind);
-    if (!next) return;
+    if (!next) return stored.defaultMode;
     await saveOptions({ ...stored, defaultMode: next });
     setOptions((cur) => ({ ...cur, defaultMode: next }));
+    return next;
   }
 
-  /** Save a new default route for the given files (demoting any old default). */
+  /**
+   * Save a new default route for the given files (demoting any old default)
+   * and return the output mode now in effect.
+   */
   async function addDefaultRoute(
     dir: FileSystemDirectoryHandle,
     handles: FileSystemFileHandle[]
-  ) {
-    const label = dir.name;
+  ): Promise<OutputMode> {
     for (const r of routes.filter((x) => x.isDefault)) {
       await saveRoute({ ...r, isDefault: false });
     }
     await saveRoute({
       id: crypto.randomUUID(),
-      label,
+      label: dir.name,
       pattern: '',
       isDefault: true,
       createdAt: new Date().toISOString(),
@@ -297,13 +307,33 @@ export default function App() {
       await saveSkillProjectDir(dir);
       await refreshSkillDir();
     }
-    await switchModeAfterLinking('context-file');
+    return switchModeAfterLinking('context-file');
+  }
+
+  /** Tell the user what quick setup linked, and whether captures now go there. */
+  function linkedNotice(files: string, folder: string, mode: OutputMode): string {
+    return mode === 'claude-md'
+      ? t('quickSetupLinked', [files, folder])
+      : t('quickSetupLinkedModeKept', [files, folder]);
+  }
+
+  /** Run one quick-setup step at a time (guards against double clicks). */
+  async function runSetupStep(step: () => Promise<void>) {
+    if (setupBusy) return;
+    setSetupBusy(true);
+    try {
+      await step();
+    } catch (err) {
+      alert(`${t('errCouldNotPickFile')} ${err instanceof Error ? err.message : String(err)}`);
+    } finally {
+      setSetupBusy(false);
+    }
   }
 
   /**
-   * v1.10.0+ quick setup: pick the project folder once. The context files
-   * already in it are linked as the default route, and the folder is also
-   * used for Agent Skill output unless another folder is linked for that.
+   * v1.10.0+ quick setup: pick the project folder once and list the context
+   * files already in it, with one of them selected. The folder is also used
+   * for Agent Skill output unless another folder is linked for that.
    */
   async function handleQuickSetup() {
     if (!('showDirectoryPicker' in window)) {
@@ -323,30 +353,42 @@ export default function App() {
       alert(t('errWritePermNotGranted'));
       return;
     }
-    setSetupNotice(null);
     const found = await findContextFiles(dir);
-    if (found.length === 0) {
-      setSetupDir(dir);
-      setSetupNotice(t('quickSetupNoneFound', [dir.name]));
-      return;
-    }
-    setSetupDir(null);
-    await addDefaultRoute(dir, found.map((f) => f.handle));
-    setSetupNotice(t('quickSetupLinked', [found.map((f) => f.path).join(', '), dir.name]));
+    setSetupDir(dir);
+    setSetupFound(found);
+    const first = defaultSelection(found);
+    setSetupPicked(new Set(first ? [first] : []));
+    setSetupNotice(
+      found.length ? t('quickSetupFound', [dir.name]) : t('quickSetupNoneFound', [dir.name])
+    );
   }
 
-  /** Quick setup, second step: create the chosen file in the picked folder. */
-  async function handleQuickSetupCreate(fileName: CreatableContextFile) {
-    if (!setupDir) return;
-    try {
-      const handle = await setupDir.getFileHandle(fileName, { create: true });
-      await addDefaultRoute(setupDir, [handle]);
-      setSetupNotice(t('quickSetupLinked', [fileName, setupDir.name]));
+  /** Quick setup, second step: link the selected files. */
+  function handleQuickSetupLink() {
+    void runSetupStep(async () => {
+      const dir = setupDir;
+      const picked = (setupFound ?? []).filter((f) => setupPicked.has(f.path));
+      if (!dir || picked.length === 0) return;
       setSetupDir(null);
-    } catch (err) {
-      alert(`${t('errCouldNotPickFile')} ${err instanceof Error ? err.message : String(err)}`);
-    }
+      setSetupFound(null);
+      const mode = await addDefaultRoute(dir, picked.map((f) => f.handle));
+      setSetupNotice(linkedNotice(picked.map((f) => f.path).join(', '), dir.name, mode));
+    });
   }
+
+  /** Quick setup, second step when the folder has none: create the chosen file. */
+  function handleQuickSetupCreate(fileName: CreatableContextFile) {
+    void runSetupStep(async () => {
+      const dir = setupDir;
+      if (!dir) return;
+      setSetupDir(null);
+      setSetupFound(null);
+      const handle = await dir.getFileHandle(fileName, { create: true });
+      const mode = await addDefaultRoute(dir, [handle]);
+      setSetupNotice(linkedNotice(fileName, dir.name, mode));
+    });
+  }
+
 
   async function handleRegrantSkillDir() {
     const dir = await getSkillProjectDir();
@@ -601,10 +643,23 @@ export default function App() {
         <OnboardingChecklist
           steps={onboardingSteps}
           onLinkContext={() => void handleAddRoute()}
-          onQuickSetup={() => void handleQuickSetup()}
+          onQuickSetup={() => void handleQuickSetup().catch((err) => alert(String(err instanceof Error ? err.message : err)))}
           setupNotice={setupNotice}
-          awaitingCreate={setupDir !== null}
-          onCreateFile={(name) => void handleQuickSetupCreate(name)}
+          setup={{
+            found: setupDir ? setupFound : null,
+            picked: setupPicked,
+            busy: setupBusy,
+          }}
+          onTogglePick={(path) =>
+            setSetupPicked((cur) => {
+              const next = new Set(cur);
+              if (next.has(path)) next.delete(path);
+              else next.add(path);
+              return next;
+            })
+          }
+          onLinkPicked={handleQuickSetupLink}
+          onCreateFile={handleQuickSetupCreate}
           shortcuts={shortcuts}
           onDismiss={() => void handleDismissOnboarding()}
         />

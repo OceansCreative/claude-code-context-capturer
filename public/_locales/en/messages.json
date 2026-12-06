@@ -171,7 +171,7 @@
     "message": "Complete these three steps to start sending web content to your AI agent."
   },
   "onboardingStep1Title": {"message": "Link your project"},
-  "onboardingStep1Desc": {"message": "Select your project folder. The context files already in it (CLAUDE.md, AGENTS.md, .cursorrules and others) are linked, and captures are appended to them. To link a single file instead, use \"Link a file\"."},
+  "onboardingStep1Desc": {"message": "Select your project folder, then choose which of the context files in it (CLAUDE.md, AGENTS.md, .cursorrules and others) to link. Captures are appended to the linked files. To link a single file from anywhere, use \"Link a file\"."},
   "onboardingLinkFile": { "message": "Link a file" },
   "onboardingStep2Title": { "message": "Try a capture" },
   "onboardingStep2Desc": {"message": "Open a page you want to keep, such as a GitHub issue, a documentation page or an AI chat, then press $KEY$ or click the toolbar icon. The content is appended to the linked files.", "placeholders": {"key": {"content": "$1"}}},
@@ -267,5 +267,11 @@
   "popupModeHint": {"message": "Captures are copied to the clipboard and are not written to your linked files."},
   "popupModeHintAction": {"message": "Write to files"},
   "onboardingStep2DescNoKey": {"message": "Open a page you want to keep, such as a GitHub issue, a documentation page or an AI chat, then click the toolbar icon. The content is appended to the linked files."},
-  "onboardingStep3DescNoKey": {"message": "You can capture at any time from the toolbar icon or the right-click menu. To use a keyboard shortcut, assign one on the shortcuts page."}
+  "onboardingStep3DescNoKey": {"message": "You can capture at any time from the toolbar icon or the right-click menu. To use a keyboard shortcut, assign one on the shortcuts page."},
+  "quickSetupFound": {"message": "Context files found in $FOLDER$. Select the files to link.", "placeholders": {"folder": {"content": "$1"}}},
+  "quickSetupPickHint": {"message": "Every capture is appended to each selected file. If one file imports or links to another (for example AGENTS.md pointing to CLAUDE.md), select only one."},
+  "quickSetupLinkPicked": {"message": "Link selected files"},
+  "quickSetupLinkedModeKept": {"message": "Linked $FILES$ in $FOLDER$. The output mode you set was kept; to write captures to these files, choose \"Append to linked CLAUDE.md file\" under Default action.", "placeholders": {"files": {"content": "$1"}, "folder": {"content": "$2"}}},
+  "popupModeHintBuffer": {"message": "Captures are saved to the buffer and are not written to your linked files."},
+  "popupModeHintDismiss": {"message": "Keep current setting"}
 }

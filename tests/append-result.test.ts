@@ -12,12 +12,12 @@ describe('classifyAppendResult (fan-out outcome)', () => {
   it('some succeeded, some lapsed → ok BUT carries partialFailures', () => {
     const result = classifyAppendResult(
       ['CLAUDE.md'],
-      [{ fileName: '.cursorrules', reason: 'permission lapsed (re-link …)' }]
+      [{ fileName: '.cursorrules', reason: 'write permission expired; re-link …' }]
     );
     expect(result).toEqual({
       ok: true,
       fileNames: ['CLAUDE.md'],
-      partialFailures: [{ fileName: '.cursorrules', reason: 'permission lapsed (re-link …)' }],
+      partialFailures: [{ fileName: '.cursorrules', reason: 'write permission expired; re-link …' }],
     });
   });
 
@@ -26,7 +26,7 @@ describe('classifyAppendResult (fan-out outcome)', () => {
       [],
       [
         { fileName: 'a.md', reason: 'disk full' },
-        { fileName: '.cursorrules', reason: 'permission lapsed (re-link …)' },
+        { fileName: '.cursorrules', reason: 'write permission expired; re-link …' },
       ]
     );
     expect(result.ok).toBe(false);
